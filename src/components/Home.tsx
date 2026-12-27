@@ -1,149 +1,15 @@
 ﻿import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Check, Moon, Plus, Sun, X } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Calendar, Check, Mail, Moon, Plus, Sun } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { supabase } from '../lib/supabase';
 import handsArtwork from '../../ref.png';
+import handsUncoloredArtwork from '../../ref-uncolored.png';
+import HeroGraph from './HeroGraph';
 import './Home.css';
 
-type Work = { id: string; title: string; thumbnail_url: string; video_url?: string | null };
 type Plan = { name: string; price: string; period: string; description: string; features: string[]; featured?: boolean };
-
-type CollageAd = { src: string; alt: string; label: string; ratio: string };
-
-const HERO_COLLAGE_COLUMNS: CollageAd[][] = [
-  [
-    { src: '/Flowers.png', alt: 'Crochet flower product ad', label: 'Bloom Crochet', ratio: '3 / 4' },
-    { src: '/adsamples/rooftop-denim.jpeg', alt: 'Blue-hour rooftop denim campaign', label: 'Rooftop Denim', ratio: '4 / 5' },
-    { src: '/Luffy.png', alt: 'Straw hat crochet keychain ad', label: 'Straw Hat Keychain', ratio: '3 / 4' },
-    { src: '/adsamples/elevator-mirror.jpeg', alt: 'Streetwear elevator editorial', label: 'Steel Mirror Fit', ratio: '4 / 5' },
-  ],
-  [
-    { src: '/adsamples/sparkling-creatine.jpeg', alt: 'Sparkling berry creatine splash ad', label: 'Sparkling Creatine', ratio: '9 / 14' },
-    { src: '/teddy.png', alt: 'Handmade crochet teddy ad', label: 'Mr Bean’s Teddy', ratio: '4 / 5' },
-    { src: '/adsamples/crosswalk-stride.jpeg', alt: 'City crosswalk denim campaign', label: 'Crosswalk Stride', ratio: '4 / 5' },
-  ],
-  [
-    { src: '/adsamples/concrete-denim.jpeg', alt: 'Minimalist concrete wall denim flatlay', label: 'Concrete Wash', ratio: '4 / 5' },
-    { src: '/patrick.png', alt: 'Crochet plush studio ad', label: 'Studio Plush', ratio: '3 / 4' },
-    { src: '/Fishes.png', alt: 'Crochet fish bag charm ad', label: 'Ocean Charms', ratio: '1 / 1' },
-  ],
-];
-
-const HERO_COLLAGE_ALL = HERO_COLLAGE_COLUMNS.flat();
-
-function HeroCollage() {
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (selectedIndex === null) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setSelectedIndex(null);
-      if (event.key === 'ArrowRight') setSelectedIndex((idx) => (idx === null ? null : (idx + 1) % HERO_COLLAGE_ALL.length));
-      if (event.key === 'ArrowLeft') setSelectedIndex((idx) => (idx === null ? null : (idx - 1 + HERO_COLLAGE_ALL.length) % HERO_COLLAGE_ALL.length));
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selectedIndex]);
-
-  const activeAd = selectedIndex === null ? null : HERO_COLLAGE_ALL[selectedIndex];
-
-  return (
-    <>
-      <div className="home-hero-art" aria-label="Dynamic collage of static ad creatives">
-        <div className="home-hero-glow" aria-hidden="true" />
-        <div className="home-collage-stage">
-          {HERO_COLLAGE_COLUMNS.map((column, colIdx) => (
-            <div className={`home-collage-col home-collage-col-${colIdx + 1}`} key={colIdx}>
-              <div className={`home-collage-track ${colIdx === 1 ? 'home-collage-track-down' : 'home-collage-track-up'}`}>
-                {[0, 1].map((dup) => (
-                  <div className="home-collage-set" key={dup} aria-hidden={dup === 1 || undefined}>
-                    {column.map((ad) => {
-                      const flatIndex = HERO_COLLAGE_ALL.findIndex((item) => item.src === ad.src);
-                      return (
-                        <button
-                          key={`${dup}-${ad.src}`}
-                          type="button"
-                          className="home-collage-card"
-                          style={{ aspectRatio: ad.ratio }}
-                          tabIndex={dup === 1 ? -1 : 0}
-                          onClick={() => setSelectedIndex(flatIndex)}
-                          aria-label={`Preview ${ad.label}`}
-                        >
-                          <img src={ad.src} alt={dup === 1 ? '' : ad.alt} loading="eager" decoding="async" />
-                          <span className="home-collage-card-label" aria-hidden="true">{ad.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-        <span className="home-hero-art-label"><span className="home-hero-art-dot" aria-hidden="true" /> STATIC CREATIVE · {HERO_COLLAGE_ALL.length} SAMPLES</span>
-      </div>
-
-      {activeAd && selectedIndex !== null && (
-        <div className="home-lightbox" role="dialog" aria-modal="true" aria-label={activeAd.label} onClick={() => setSelectedIndex(null)}>
-          <div className="home-lightbox-inner" onClick={(event) => event.stopPropagation()}>
-            <button type="button" className="home-lightbox-close" aria-label="Close preview" onClick={() => setSelectedIndex(null)}><X size={20} /></button>
-            <img src={activeAd.src} alt={activeAd.alt} />
-            <div className="home-lightbox-bar">
-              <div>
-                <strong>{activeAd.label}</strong>
-                <span>{String(selectedIndex + 1).padStart(2, '0')} / {String(HERO_COLLAGE_ALL.length).padStart(2, '0')} · STATIC AD</span>
-              </div>
-              <div className="home-lightbox-nav">
-                <button type="button" aria-label="Previous ad" onClick={() => setSelectedIndex((selectedIndex - 1 + HERO_COLLAGE_ALL.length) % HERO_COLLAGE_ALL.length)}><ArrowLeft size={17} /></button>
-                <button type="button" aria-label="Next ad" onClick={() => setSelectedIndex((selectedIndex + 1) % HERO_COLLAGE_ALL.length)}><ArrowRight size={17} /></button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </>
-  );
-}
-
-const localVideoWork: Work = {
-  id: 'local-whatsapp-video',
-  title: 'Featured Reel',
-  thumbnail_url: '',
-  video_url: encodeURI('/WhatsApp Video 2026-12-27 at 13.26.53.mp4'),
-};
-
-function MutedAutoVideo({ src, poster, label }: { src: string; poster?: string; label: string }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    // Set both DOM property and attribute so every browser treats the video as muted for autoplay.
-    video.defaultMuted = true;
-    video.muted = true;
-    video.volume = 0;
-    const playPromise = video.play();
-    if (playPromise) {
-      playPromise.catch(() => { /* Autoplay may be blocked by browser policy. */ });
-    }
-  }, [src]);
-
-  return (
-    <video
-      ref={videoRef}
-      src={src}
-      poster={poster}
-      muted
-      autoPlay
-      loop
-      playsInline
-      preload="auto"
-      aria-label={label}
-    />
-  );
-}
 
 const plans: Plan[] = [
   { name: 'Pay Per Campaign', price: '₹2,000', period: 'per ad', description: 'For the creative you need, when you need it.', features: ['Pay per ad', 'Made for your brand'] },
@@ -158,48 +24,6 @@ const faqs = [
   { q: 'Do you run the ads too?', a: 'Our campaign management covers creative production and coordination. You or your media buyer run the ads on your account.' },
   { q: 'What is included in Scale?', a: 'The monthly Scale package includes 30 static ads, 10 video ads, hooks, and landing pages.' },
 ];
-
-function Portfolio() {
-  const [works, setWorks] = useState<Work[]>([]);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const trackRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      const result = await supabase.from('portfolio_sections')
-        .select('id, title, thumbnail_url, video_url').eq('is_visible', true)
-        .order('display_order', { ascending: true });
-      if (!active) return;
-      if (result.error) { setStatus('error'); return; }
-      const dbWorks = ((result.data ?? []) as Work[]).filter((work) => work.video_url || work.thumbnail_url);
-      setWorks([...dbWorks, localVideoWork]);
-      setStatus('ready');
-    }
-    void load();
-    return () => { active = false; };
-  }, []);
-
-  function move(direction: number) {
-    const track = trackRef.current;
-    if (!track) return;
-    const card = track.querySelector<HTMLElement>('.home-work-card');
-    track.scrollBy({ left: direction * ((card?.offsetWidth ?? 300) + 20), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  }
-
-  return <section className="home-work" id="portfolio">
-    <div className="home-container home-section">
-      <div className="home-section-heading home-work-heading">
-        <div><span className="home-eyebrow">01 / THE WORK</span><h2>Judge us by <em>the ads.</em></h2><p>A little of what we make, all in one place.</p></div>
-        {works.length > 0 && <div className="home-gallery-controls"><span>SCROLL TO EXPLORE</span><button type="button" aria-label="Scroll ads left" onClick={() => move(-1)}><ArrowLeft size={18} /></button><button type="button" aria-label="Scroll ads right" onClick={() => move(1)}><ArrowRight size={18} /></button></div>}
-      </div>
-      {status === 'loading' ? <p className="home-gallery-message" role="status">Loading the work…</p> : status === 'error' ? <p className="home-gallery-message">The portfolio is unavailable right now. Please check back soon.</p> : works.length === 0 ? <p className="home-gallery-message">Our portfolio is coming soon.</p> :
-        <div className="home-gallery" ref={trackRef} tabIndex={0} role="region" aria-label="Creative portfolio. Scroll horizontally to see more.">
-          {works.map((work, index) => <article className="home-work-card" key={work.id}><div className="home-work-image">{work.video_url ? <MutedAutoVideo src={work.video_url} poster={work.thumbnail_url || undefined} label={`${work.title || 'CloutKart'} video ad`} /> : <img src={work.thumbnail_url} alt={`${work.title || 'CloutKart'} static ad`} loading="lazy" />}</div><div className="home-work-caption"><span>{work.title || 'Creative work'}</span><span>{String(index + 1).padStart(2, '0')} / {work.video_url ? 'VIDEO' : 'STATIC'}</span></div></article>)}
-        </div>}
-    </div>
-  </section>;
-}
 
 function HomeContact({ selectedPlan }: { selectedPlan: string }) {
   const [form, setForm] = useState({ fullName: '', company: '', email: '', website: '', message: '' });
@@ -224,7 +48,7 @@ function HomeContact({ selectedPlan }: { selectedPlan: string }) {
   }
 
   return <section className="home-contact home-section" id="contact"><div className="home-container home-contact-grid">
-    <div><span className="home-eyebrow">04 / LET'S TALK</span><h2>Good ideas<br /><em>start here.</em></h2><p>Tell us a little about your brand and what you need. We'll take it from there.</p><a className="home-email" href="mailto:inquiry@clout-kart.com">inquiry@clout-kart.com <ArrowUpRight size={17} /></a></div>
+    <div><span className="home-eyebrow">03 / LET'S TALK</span><h2>Good ideas<br /><em>start here.</em></h2><p>Tell us a little about your brand and what you need. We'll take it from there.</p><a className="home-email" href="mailto:inquiry@clout-kart.com">inquiry@clout-kart.com <ArrowUpRight size={17} /></a></div>
     <form className="home-form" onSubmit={(event) => void submit(event)}>
       <div className="home-form-title"><div><span className="home-eyebrow">YOUR NEXT MOVE</span><h3>Let's make something.</h3></div><ArrowDownRight size={27} /></div>
       {selectedPlan && <div className="home-selected">Interested in <strong>{selectedPlan}</strong></div>}
@@ -242,16 +66,73 @@ function HomeContact({ selectedPlan }: { selectedPlan: string }) {
   </div></section>;
 }
 
+const PAPER_WORDS = ['BRIEF.', 'MAKE.', 'REPEAT.'] as const;
+const PAPER_TOTAL_CHARS = PAPER_WORDS.reduce((sum, w) => sum + w.length, 0);
+
 function ProcessArt() {
   const artRef = useRef<HTMLDivElement>(null);
-  const [smallScreen, setSmallScreen] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches);
+  const [typedChars, setTypedChars] = useState(0);
+  const [inView, setInView] = useState(false);
+
   useEffect(() => {
-    const media = window.matchMedia('(max-width: 640px)');
-    const update = () => setSmallScreen(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
+    const art = artRef.current;
+    if (!art) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motion.matches) {
+      setTypedChars(PAPER_TOTAL_CHARS);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(art);
+    return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!inView || typedChars >= PAPER_TOTAL_CHARS) return;
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motion.matches) {
+      setTypedChars(PAPER_TOTAL_CHARS);
+      return;
+    }
+
+    // Pause slightly longer right after a period so each word lands with punch.
+    const wordBreaks = [PAPER_WORDS[0].length, PAPER_WORDS[0].length + PAPER_WORDS[1].length];
+    const delay = wordBreaks.includes(typedChars) ? 320 : 105;
+
+    const timer = window.setTimeout(() => {
+      setTypedChars((prev) => Math.min(PAPER_TOTAL_CHARS, prev + 1));
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [inView, typedChars]);
+
+  const typedLines = (() => {
+    let remaining = typedChars;
+    return PAPER_WORDS.map((word) => {
+      const slice = word.slice(0, Math.max(0, remaining));
+      remaining -= word.length;
+      return slice;
+    });
+  })();
+
+  const activeLineIndex = (() => {
+    if (typedChars >= PAPER_TOTAL_CHARS) return PAPER_WORDS.length - 1;
+    let sum = 0;
+    for (let i = 0; i < PAPER_WORDS.length; i += 1) {
+      sum += PAPER_WORDS[i].length;
+      if (typedChars < sum) return i;
+    }
+    return PAPER_WORDS.length - 1;
+  })();
 
   useEffect(() => {
     const art = artRef.current;
@@ -265,13 +146,17 @@ function ProcessArt() {
       const viewport = window.innerHeight || 1;
       const progress = motion.matches
         ? 1
-        : Math.min(1, Math.max(0, (viewport * 0.88 - bounds.top) / (viewport * 0.5 + bounds.height * 0.5)));
+        : Math.min(1, Math.max(0, (viewport * 0.9 - bounds.top) / (viewport * 0.55 + bounds.height * 0.5)));
 
-      const shift = (1 - progress) * 2.0;
+      const shift = (1 - progress) * 2.2;
+      // Ramp the human hand & vines from inked B&W (0) to full bloom color (1) as the user scrolls through the section.
+      const colorProgress = motion.matches
+        ? 1
+        : Math.min(1, Math.max(0, (progress - 0.1) / 0.58));
+      const easedColor = colorProgress * colorProgress * (3 - 2 * colorProgress);
       art.style.setProperty('--human-shift', `${-shift.toFixed(3)}%`);
       art.style.setProperty('--robot-shift', `${shift.toFixed(3)}%`);
-      art.style.setProperty('--hand-glow-opacity', (0.2 + progress * 0.45).toFixed(3));
-
+      art.style.setProperty('--human-color', easedColor.toFixed(3));
     };
 
     const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update); };
@@ -287,32 +172,126 @@ function ProcessArt() {
     };
   }, []);
 
-  return <div ref={artRef} className="home-process-art">
-    <div className="home-process-paper">
-      <img className="home-newspaper" src="/cloutkart-daily.png" alt="The Cloutkart Daily: Brief. Make. Repeat." />
-      <div className="home-arms" aria-hidden="true">
-        <img className="home-hand-human" src={handsArtwork} alt="" />
-        <img className="home-hand-robot" src={handsArtwork} alt="" />
-        <span className="home-hand-glow" />
+  return (
+    <div ref={artRef} className="home-process-art">
+      <div className="ck-paper">
+        <div className="ck-paper-grain" aria-hidden="true" />
+        <div className="ck-paper-inner">
+          <div className="ck-masthead" aria-hidden="true">
+            <span>THE CLOUTKART DAILY</span>
+            <span>TECH &times; CREATIVITY &times; PRODUCT</span>
+            <span>VOL. 02, NO. 17</span>
+          </div>
+
+          <div className="ck-paper-grid">
+            <div className="ck-paper-lead">
+              <h2 className="ck-paper-headline" aria-label="Brief. Make. Repeat.">
+                {PAPER_WORDS.map((word, idx) => (
+                  <span key={word} className="ck-paper-line" aria-hidden="true">
+                    <span className="ck-paper-ghost">{word}</span>
+                    <span className="ck-paper-typed">
+                      {typedLines[idx]}
+                      {activeLineIndex === idx && (
+                        <span
+                          className={`ck-paper-caret${typedChars >= PAPER_TOTAL_CHARS ? ' is-done' : ''}`}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </span>
+                  </span>
+                ))}
+              </h2>
+              <p className="ck-paper-deck">
+                A simple, effective loop to turn ideas into better products &mdash; faster.
+              </p>
+            </div>
+
+            <div className="ck-paper-body">
+              <div className="ck-paper-intro">
+                <h3>The Three-Step Product Workflow</h3>
+                <p>
+                  From idea to iteration, this human&ndash;AI workflow keeps teams aligned,
+                  creative, and continuously improving.
+                </p>
+              </div>
+
+              <div className="ck-paper-steps">
+                <article className="ck-paper-step">
+                  <div className="ck-paper-step-head">
+                    <span className="ck-paper-num">01</span>
+                    <span className="ck-paper-tag">The Brief</span>
+                  </div>
+                  <h4>Send your product.</h4>
+                  <p>
+                    Share your product photos and the store link. We get to know your brand
+                    and bring your ideas to approve.
+                  </p>
+                </article>
+                <article className="ck-paper-step">
+                  <div className="ck-paper-step-head">
+                    <span className="ck-paper-num">02</span>
+                    <span className="ck-paper-tag">The Creative</span>
+                  </div>
+                  <h4>We make the work.</h4>
+                  <p>
+                    AI helps us move faster. A person checks the creative and your product
+                    details before your final sign-off.
+                  </p>
+                </article>
+                <article className="ck-paper-step">
+                  <div className="ck-paper-step-head">
+                    <span className="ck-paper-num">03</span>
+                    <span className="ck-paper-tag">The Next Move</span>
+                  </div>
+                  <h4>Run, learn, repeat.</h4>
+                  <p>
+                    Your team runs the ads. Share what works and we can build the next round
+                    around your learnings.
+                  </p>
+                </article>
+              </div>
+
+              <blockquote className="ck-paper-quote">
+                <span>A continuous cycle of briefing, creating, and</span>
+                <span>learning &mdash; to build stronger products and</span>
+                <span>smarter campaigns.</span>
+              </blockquote>
+
+              <div className="ck-paper-bottom">
+                <section className="ck-paper-col">
+                  <h3>Why It Works</h3>
+                  <ul>
+                    <li>Clear input, aligned output.</li>
+                    <li>Combines AI speed with human judgment.</li>
+                    <li>Turns results into better iterations.</li>
+                  </ul>
+                </section>
+                <section className="ck-paper-col">
+                  <h3>The Big Picture</h3>
+                  <p>
+                    It&rsquo;s not just a process &mdash; it&rsquo;s a repeatable system. Each
+                    cycle brings clearer ideas, stronger creatives and better results, helping
+                    your product grow with every iteration.
+                  </p>
+                </section>
+              </div>
+            </div>
+          </div>
+
+          <div className="ck-paper-footer" aria-hidden="true">
+            <span>The Best of Both Worlds</span>
+            <span>CloutKart / 002</span>
+          </div>
+        </div>
+
+        <div className="home-arms" aria-hidden="true">
+          <img className="home-hand-human home-hand-human--bw" src={handsUncoloredArtwork} alt="" />
+          <img className="home-hand-human home-hand-human--color" src={handsArtwork} alt="" />
+          <img className="home-hand-robot" src={handsArtwork} alt="" />
+        </div>
       </div>
     </div>
-    <div className="home-paper-transcript">
-      <p>A simple, effective loop to turn ideas into better products &mdash; faster.</p>
-      <h3>The Three-Step Product Workflow</h3>
-      <p>A human&ndash;AI workflow that takes your product from idea to execution, and continuously improves through real results.</p>
-      <h3>Why It Works</h3>
-      <ul><li>Clear input, aligned output.</li><li>Combines AI speed with human judgment.</li><li>Turns results into better iterations.</li></ul>
-      <p>A continuous cycle of briefing, creating, and learning &mdash; to build stronger products and smarter campaigns.</p>
-      <h3>The Big Picture</h3>
-      <p>It's not just a process &mdash; it's a repeatable system. Each cycle brings clearer ideas, stronger creatives and better results, helping your product grow with every iteration.</p>
-    </div>
-    <p className="home-steps-hint" aria-hidden="true">SWIPE TO SEE EACH STEP <span>&rarr;</span></p>
-    <div className="home-steps" tabIndex={smallScreen ? 0 : undefined} role="region" aria-label="The three process steps. Scroll horizontally on small screens.">
-      <article className="home-step"><span>01 / THE BRIEF</span><h3>Send your product.</h3><p>Share your product photos and store link. We get to know your brand and bring you ideas to approve.</p></article>
-      <article className="home-step"><span>02 / THE CREATIVE</span><h3>We make the work.</h3><p>AI helps us move faster. A person checks the creative and your product details before your final sign-off.</p></article>
-      <article className="home-step"><span>03 / THE NEXT MOVE</span><h3>Run, learn, repeat.</h3><p>Your team runs the ads. Share what works and we can build the next round around your learnings.</p></article>
-    </div>
-  </div>;
+  );
 }
 
 export default function Home() {
@@ -324,20 +303,79 @@ export default function Home() {
     document.getElementById('contact')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   return <div className="home-redesign">
-    <header className="home-header"><div className="home-container home-header-inner"><a href="#top" className="home-brand" aria-label="CloutKart home"><span className="home-brand-mark">ck<span>.</span></span><span>CloutKart</span></a><nav className="home-nav" aria-label="Main navigation"><a href="#portfolio">Work</a><a href="#process">How it works</a><a href="#pricing">Pricing</a></nav><div className="home-header-actions"><button type="button" className="home-theme-toggle" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} onClick={() => toggleTheme()}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}<span>{theme === 'dark' ? 'Light' : 'Dark'}</span></button>{isLoggedIn ? <Link className="home-account" to={isAdmin ? '/admin' : '/dashboard'}>Dashboard</Link> : <Link className="home-account" to="/login">Log in</Link>}<a className="home-button home-button-small" href="#contact">Let's talk <ArrowUpRight size={15} /></a></div></div></header>
+    <header className="home-header"><div className="home-container home-header-inner"><a href="#top" className="home-brand" aria-label="CloutKart home"><img className="home-brand-icon" src="/cloutkart-favicon.png" alt="" /><span>CloutKart</span></a><nav className="home-nav" aria-label="Main navigation"><a href="#process">How it works</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a></nav><div className="home-header-actions"><button type="button" className="home-theme-toggle" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} onClick={() => toggleTheme()}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}<span>{theme === 'dark' ? 'Light' : 'Dark'}</span></button>{isLoggedIn ? <Link className="home-account" to={isAdmin ? '/admin' : '/dashboard'}>Dashboard</Link> : <Link className="home-account" to="/login">Log in</Link>}<a className="home-button home-button-small" href="#contact">Let's talk <ArrowUpRight size={15} /></a></div></div></header>
     <main id="top">
-      <section className="home-hero home-container"><div className="home-hero-copy"><span className="home-eyebrow"><span className="home-dot" /> CREATIVE THAT KEEPS UP</span><h1>Creation,<br /><em>Reimagined.</em></h1><p>Fresh creative for brands ready to make an impression. From your first idea to ads ready to run.</p><div className="home-hero-actions"><a className="home-button" href="#pricing">Explore our plans <ArrowRight size={17} /></a><a className="home-text-link" href="#portfolio">See the work <ArrowDownRight size={16} /></a></div><div className="home-hero-note"><span>CREATIVE DIRECTION</span><span>＋</span><span>SMARTER PRODUCTION</span></div></div><HeroCollage /></section>
+      <HeroGraph>
+        <div className="home-hero-copy">
+          <span className="home-eyebrow"><span className="home-dot" /> CREATIVE THAT KEEPS UP</span>
+          <h1>Creation,<br /><em>Reimagined.</em></h1>
+          <p>Fresh creative for brands ready to make an impression. From your first idea to ads ready to run.</p>
+          <div className="home-hero-actions">
+            <a className="home-button" href="#pricing">Explore our plans <ArrowRight size={17} /></a>
+            <a className="home-text-link" href="#process">How it works <ArrowDownRight size={16} /></a>
+          </div>
+          <div className="home-hero-note"><span>CREATIVE DIRECTION</span><span>＋</span><span>SMARTER PRODUCTION</span></div>
+        </div>
+      </HeroGraph>
 
-      <Portfolio />
-      <section className="home-process home-section" id="process"><div className="home-container"><div className="home-section-heading"><span className="home-eyebrow">02 / HOW IT WORKS</span><h2>You approve twice.<br /><em>We do the rest.</em></h2><p>Good creative is a collaboration. We make the process feel simple.</p></div><ProcessArt /></div></section>
-      <section className="home-pricing home-section" id="pricing"><div className="home-container"><div className="home-section-heading home-pricing-heading"><div><span className="home-eyebrow">03 / THE PLANS</span><h2>Good creative.<br /><em>Clear pricing.</em></h2></div><p>Pick the pace that works for your brand. We'll help you find the right fit.</p></div><div className="home-pricing-grid">{plans.map((plan, index) => <article className={`home-plan${plan.featured ? ' home-plan-featured' : ''}`} key={plan.name}><div className="home-plan-top"><span>0{index + 1} / {plan.name.toUpperCase()}</span><ArrowUpRight size={18} /></div><h3>{plan.name}</h3><p>{plan.description}</p><div className="home-price">{plan.price}<span> / {plan.period}</span></div><ul>{plan.features.map((feature) => <li key={feature}><Check size={15} /> {feature}</li>)}</ul><button type="button" className="home-plan-button" onClick={() => choosePlan(plan.name)}>Enquire about {plan.name} <ArrowRight size={16} /></button></article>)}</div></div></section>
+      <section className="home-process" id="process" aria-label="How it works"><ProcessArt /></section>
+      <section className="home-pricing home-section" id="pricing"><div className="home-container"><div className="home-section-heading home-pricing-heading"><div><span className="home-eyebrow">02 / THE PLANS</span><h2>Good creative.<br /><em>Clear pricing.</em></h2></div><p>Pick the pace that works for your brand. We'll help you find the right fit.</p></div><div className="home-pricing-grid">{plans.map((plan, index) => <article className={`home-plan${plan.featured ? ' home-plan-featured' : ''}`} key={plan.name}><div className="home-plan-top"><span>0{index + 1} / {plan.name.toUpperCase()}</span><ArrowUpRight size={18} /></div><h3>{plan.name}</h3><p>{plan.description}</p><div className="home-price">{plan.price}<span> / {plan.period}</span></div><ul>{plan.features.map((feature) => <li key={feature}><Check size={15} /> {feature}</li>)}</ul><button type="button" className="home-plan-button" onClick={() => choosePlan(plan.name)}>Enquire about {plan.name} <ArrowRight size={16} /></button></article>)}</div></div></section>
       <section className="home-founder home-section" aria-labelledby="founder-heading"><div className="home-container home-founder-grid">
-        <div className="home-founder-photo"><img src="/rounak-srivastava.png" alt="Rounak Srivastava, co-founder of CloutKart" loading="lazy" /></div>
-        <div className="home-founder-copy"><span className="home-eyebrow">MEET THE CO-FOUNDER</span><h2 id="founder-heading">You'll talk to me, not a sales team.</h2><p>I'm Rounak, co-founder of CloutKart. I'll be on your first call and I'll show you the ads myself.</p><div className="home-founder-name"><strong>Rounak Srivastava</strong><span>Co-founder, CloutKart</span></div><a className="home-founder-mail" href="mailto:rounak@clout-kart.com">rounak@clout-kart.com <ArrowUpRight size={16} /></a></div>
+        <div className="home-founders-stack">
+          <div className="home-founders-pair">
+            <figure className="home-founder-card">
+              <div className="home-founder-photo home-founder-photo--rounak"><img src="/rounak-srivastava.png" alt="Rounak Srivastava, co-founder of CloutKart" loading="lazy" /></div>
+              <figcaption className="home-founder-name"><strong>Rounak Srivastava</strong><span>Co-founder, CloutKart</span></figcaption>
+            </figure>
+            <figure className="home-founder-card">
+              <div className="home-founder-photo home-founder-photo--shivam"><img src="/shivam-bailwal.jpg?v=2" alt="Shivam Bailwal, co-founder of CloutKart" loading="lazy" /></div>
+              <figcaption className="home-founder-name"><strong>Shivam Bailwal</strong><span>Co-founder, CloutKart</span></figcaption>
+            </figure>
+          </div>
+          <div className="home-meeting-links" aria-label="Schedule a meeting with CloutKart">
+            <a
+              className="home-meeting-btn"
+              href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=CloutKart+Discovery+Call&add=rounak%40clout-kart.com%2Cshivam%40clout-kart.com&details=Intro+call+with+Rounak+Srivastava+%26+Shivam+Bailwal+from+CloutKart."
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Calendar size={15} aria-hidden="true" />
+              <span>Book a call with both founders</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+            <div className="home-meeting-row">
+              <a
+                className="home-meeting-chip"
+                href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Call+with+Rounak+%E2%80%94+CloutKart&add=rounak%40clout-kart.com&details=Intro+call+with+Rounak+Srivastava+(Co-founder%2C+CloutKart)."
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Calendar size={13} aria-hidden="true" /> Meet Rounak
+              </a>
+              <a
+                className="home-meeting-chip"
+                href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Call+with+Shivam+%E2%80%94+CloutKart&add=shivam%40clout-kart.com&details=Intro+call+with+Shivam+Bailwal+(Co-founder%2C+CloutKart)."
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Calendar size={13} aria-hidden="true" /> Meet Shivam
+              </a>
+            </div>
+          </div>
+        </div>
+        <div className="home-founder-copy">
+          <span className="home-eyebrow">MEET THE CO-FOUNDERS</span>
+          <h2 id="founder-heading">You'll talk to us, not a sales team.</h2>
+          <p>We're Rounak and Shivam, co-founders of CloutKart. We'll be on your first call and we'll show you the ads ourselves.</p>
+          <div className="home-founder-mails">
+            <a className="home-founder-mail" href="mailto:rounak@clout-kart.com"><Mail size={15} aria-hidden="true" /> rounak@clout-kart.com <ArrowUpRight size={15} /></a>
+            <a className="home-founder-mail" href="mailto:shivam@clout-kart.com"><Mail size={15} aria-hidden="true" /> shivam@clout-kart.com <ArrowUpRight size={15} /></a>
+          </div>
+        </div>
       </div></section>
       <section className="home-faq home-section"><div className="home-container home-faq-grid"><div><span className="home-eyebrow">THE DETAILS</span><h2>Good<br /><em>questions.</em></h2><p>Still curious? We're always happy to talk.</p></div><div>{faqs.map((faq) => <details key={faq.q}><summary>{faq.q}<Plus size={19} /></summary><p>{faq.a}</p></details>)}</div></div></section>
       <HomeContact selectedPlan={selectedPlan} />
     </main>
-    <footer className="home-footer"><div className="home-container home-footer-inner"><a href="#top" className="home-brand"><span className="home-brand-mark">ck<span>.</span></span><span>CloutKart</span></a><p>CREATION, REIMAGINED. <span>✳</span></p><div>© {new Date().getFullYear()} CloutKart <Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div></div></footer>
+    <footer className="home-footer"><div className="home-container home-footer-inner"><a href="#top" className="home-brand"><img className="home-brand-icon" src="/cloutkart-favicon.png" alt="" /><span>CloutKart</span></a><p>CREATION, REIMAGINED. <span>✳</span></p><div>© {new Date().getFullYear()} CloutKart <Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div></div></footer>
   </div>;
 }
