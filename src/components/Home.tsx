@@ -244,6 +244,15 @@ function HomeContact({ selectedPlan }: { selectedPlan: string }) {
 
 function ProcessArt() {
   const artRef = useRef<HTMLDivElement>(null);
+  const [smallScreen, setSmallScreen] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 640px)');
+    const update = () => setSmallScreen(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
   useEffect(() => {
     const art = artRef.current;
     if (!art) return;
@@ -263,9 +272,6 @@ function ProcessArt() {
       art.style.setProperty('--robot-shift', `${shift.toFixed(3)}%`);
       art.style.setProperty('--hand-glow-opacity', (0.2 + progress * 0.45).toFixed(3));
 
-      // Subtle, restrained vertical dodge as the hands glide inward.
-      const hop = motion.matches ? 0 : Math.sin(progress * Math.PI);
-      art.style.setProperty('--mono-dodge-y', `${(-hop * 10 - (motion.matches ? 0 : progress * 4)).toFixed(2)}px`);
     };
 
     const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update); };
@@ -282,28 +288,30 @@ function ProcessArt() {
   }, []);
 
   return <div ref={artRef} className="home-process-art">
-    <div className="home-process-art-copy" aria-hidden="true"><span>HUMAN DIRECTION</span><span aria-hidden="true">&#10035;</span><span>SMARTER CREATION</span></div>
+    <div className="home-process-paper">
+      <img className="home-newspaper" src="/cloutkart-daily.png" alt="The Cloutkart Daily: Brief. Make. Repeat." />
+      <div className="home-arms" aria-hidden="true">
+        <img className="home-hand-human" src={handsArtwork} alt="" />
+        <img className="home-hand-robot" src={handsArtwork} alt="" />
+        <span className="home-hand-glow" />
+      </div>
+    </div>
+    <div className="home-paper-transcript">
+      <p>A simple, effective loop to turn ideas into better products &mdash; faster.</p>
+      <h3>The Three-Step Product Workflow</h3>
+      <p>A human&ndash;AI workflow that takes your product from idea to execution, and continuously improves through real results.</p>
+      <h3>Why It Works</h3>
+      <ul><li>Clear input, aligned output.</li><li>Combines AI speed with human judgment.</li><li>Turns results into better iterations.</li></ul>
+      <p>A continuous cycle of briefing, creating, and learning &mdash; to build stronger products and smarter campaigns.</p>
+      <h3>The Big Picture</h3>
+      <p>It's not just a process &mdash; it's a repeatable system. Each cycle brings clearer ideas, stronger creatives and better results, helping your product grow with every iteration.</p>
+    </div>
     <p className="home-steps-hint" aria-hidden="true">SWIPE TO SEE EACH STEP <span>&rarr;</span></p>
-    <div className="home-steps" tabIndex={0} role="region" aria-label="The three process steps. Scroll horizontally on small screens.">
+    <div className="home-steps" tabIndex={smallScreen ? 0 : undefined} role="region" aria-label="The three process steps. Scroll horizontally on small screens.">
       <article className="home-step"><span>01 / THE BRIEF</span><h3>Send your product.</h3><p>Share your product photos and store link. We get to know your brand and bring you ideas to approve.</p></article>
       <article className="home-step"><span>02 / THE CREATIVE</span><h3>We make the work.</h3><p>AI helps us move faster. A person checks the creative and your product details before your final sign-off.</p></article>
       <article className="home-step"><span>03 / THE NEXT MOVE</span><h3>Run, learn, repeat.</h3><p>Your team runs the ads. Share what works and we can build the next round around your learnings.</p></article>
     </div>
-    <div className="home-poster-monolith" aria-hidden="true">
-      <div className="home-poster-line home-poster-line-top">
-        <span>BRIEF.</span>
-        <span>MAKE.</span>
-      </div>
-      <div className="home-poster-line home-poster-line-bottom">
-        <span>REPEAT.</span>
-      </div>
-    </div>
-    <div className="home-arms" aria-hidden="true">
-      <img className="home-hand-human" src={handsArtwork} alt="" />
-      <img className="home-hand-robot" src={handsArtwork} alt="" />
-      <span className="home-hand-glow" />
-    </div>
-    <div className="home-process-art-bottom" aria-hidden="true"><span>THE BEST OF BOTH WORLDS</span><span>CLOUTKART / 002</span></div>
   </div>;
 }
 
