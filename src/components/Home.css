@@ -1,4 +1,11 @@
 @font-face {
+  font-family: 'Vielotta';
+  src: url('https://kgbsnsahrtsecqmevsfy.supabase.co/storage/v1/object/public/site-media/public/fonts/vielotta-editorial.otf') format('opentype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
   font-family: 'Chomsky';
   src: url('https://kgbsnsahrtsecqmevsfy.supabase.co/storage/v1/object/public/site-media/public/fonts/Chomsky.otf') format('opentype');
   font-style: normal;
@@ -84,7 +91,7 @@
 .home-button-small { min-height: 43px; padding-inline: 17px; gap: 10px; font-size: 14px; }
 
 .home-hero { min-height: 640px; display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); align-items: center; gap: 48px; padding-block: 44px 72px; }
-.home-hero-copy h1 { margin: 20px 0 24px; font-family: 'Chomsky', Georgia, serif; font-size: clamp(48px, 5.5vw, 76px); font-weight: 400; line-height: 1.12; letter-spacing: 0; }
+.home-hero-copy h1 { margin: 20px 0 24px; font-family: 'Vielotta', Georgia, serif; font-size: clamp(48px, 5.5vw, 76px); font-weight: 400; line-height: 1.04; letter-spacing: -.025em; }
 .home-hero-copy > p { max-width: 30em; color: var(--home-body); font-family: 'Times New Roman', Times, serif; font-size: 18px; line-height: 1.5; }
 .home-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
 .home-text-link { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 53px; padding: 0 20px; border: 1px solid var(--home-border); border-radius: 8px; font-size: 15px; font-weight: 700; }

@@ -291,7 +291,7 @@ function ProcessArt() {
                   <ArrowRight size={15} aria-hidden="true" />
                 </button>
               </div>
-              <h3>Local business owner blows his shit smooth off after receiving CloutKart creatives</h3>
+              <h3>Local business owner blows his SH*T smooth off after receiving CloutKart creatives</h3>
               <p className="ck-edition-deck">Experts confirm unprecedented levels of sauce; competing agencies reportedly in shambles.</p>
               <p className="ck-edition-byline">By The Department of Certified Yapping <span> | </span> Satirical Edition</p>
             </header>
@@ -333,7 +333,7 @@ function ProcessArt() {
               }
             }}>
             <div className="ck-edition-story">
-              <p>In an absolutely diabolical turn of events, a local business owner reportedly blew his shit smooth off after opening a folder containing his brand's latest creatives produced by CloutKart.</p>
+              <p>In an absolutely diabolical turn of events, a local business owner reportedly blew his SH*T smooth off after opening a folder containing his brand's latest creatives produced by CloutKart.</p>
               <p>What began as a routine creative delivery quickly escalated into a <strong className="ck-punchline">generational crashout.</strong> The client, who initially requested something &ldquo;clean and professional,&rdquo; was left physically incapable of comprehending the sheer levels of sauce contained within the campaign.</p>
               <p><strong className="ck-punchline">&ldquo;Bro, what the actual fuck,&rdquo;</strong> the client allegedly stated, before staring at his screen in complete silence.</p>
               <p>Sources close to the situation confirmed that the creatives were, in fact, <strong className="ck-punchline">disgustingly hard.</strong> The composition was immaculate, the lighting was criminally good, and the creative direction possessed enough aura to permanently alter the client's frontal lobe.</p>
