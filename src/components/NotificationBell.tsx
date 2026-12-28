@@ -80,9 +80,9 @@ export function NotificationBell({ isAdmin, userId }: NotificationBellProps) {
     try {
       const reg = await navigator.serviceWorker?.ready;
       if (reg) {
-        reg.showNotification(title, { body, icon: '/app-icon-512.png', badge: '/app-icon-512.png', tag: 'ck-notif', renotify: true } as NotificationOptions);
+        reg.showNotification(title, { body, icon: '/app-icon-512.png?v=5', badge: '/app-icon-512.png?v=5', tag: 'ck-notif', renotify: true } as NotificationOptions);
       } else {
-        new Notification(title, { body, icon: '/app-icon-512.png' });
+        new Notification(title, { body, icon: '/app-icon-512.png?v=5' });
       }
     } catch {
       // Notification API not available in this context — silent fail

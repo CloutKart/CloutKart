@@ -86,7 +86,7 @@ export default function SignupModal({ open, onClose, defaultMode = 'signup' }: P
         </button>
 
         <div className="mb-7">
-          <img src="/logo.png" alt="CloutKart" className="h-8 w-auto object-contain mb-5" />
+          <img src="/logo.png?v=5" alt="CloutKart" className="h-8 w-auto object-contain mb-5" />
           <h2 className="font-heading font-bold text-2xl mb-1" style={{ color: 'var(--ink)' }}>
             {mode === 'signup' ? 'Get Started Free' : 'Welcome Back'}
           </h2>

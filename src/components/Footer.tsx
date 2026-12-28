@@ -44,7 +44,7 @@ export default function Footer() {
           {/* Brand col */}
           <div className="sm:col-span-2 lg:col-span-2">
             <img
-              src="/logo.png"
+              src="/logo.png?v=5"
               alt="CloutKart"
               className="h-10 sm:h-12 w-auto object-contain mb-4 sm:mb-5 opacity-80"
             />

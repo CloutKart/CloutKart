@@ -58,7 +58,7 @@ export default function Login() {
           </Link>
           <div className="mb-8">
             <Link to="/">
-              <img src="/logo.png" alt="CloutKart" className="h-9 w-auto object-contain mb-6 opacity-80" />
+              <img src="/logo.png?v=5" alt="CloutKart" className="h-9 w-auto object-contain mb-6 opacity-80" />
             </Link>
             <h2 className="font-heading font-bold text-3xl gradient-text mb-1">Welcome Back</h2>
             <p className="text-ink-muted text-sm">Log in to your CloutKart account.</p>

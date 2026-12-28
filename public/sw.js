@@ -1,4 +1,4 @@
-const APP_ICON = '/app-icon-512.webp';
+const APP_ICON = '/app-icon-512.webp?v=5';
 
 self.addEventListener('push', (event) => {
   if (!event.data) return;

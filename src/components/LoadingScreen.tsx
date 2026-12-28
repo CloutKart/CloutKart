@@ -29,7 +29,7 @@ export default function LoadingScreen() {
     >
       <div className="relative z-10 flex flex-col items-center gap-8">
         <img
-          src="/logo.png"
+          src="/logo.png?v=5"
           alt="CloutKart"
           className="h-16 w-auto object-contain opacity-90"
         />

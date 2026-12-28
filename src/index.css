@@ -350,8 +350,8 @@
     text-wrap: balance;
   }
 
-  /* The wordmark is a monochrome white PNG; invert it to near-black on light surfaces. */
-  [data-theme="light"] img[alt="CloutKart"] { filter: invert(1); }
+  /* CloutKart's transparent white-and-lavender mark is shared across themes. */
+  [data-theme="light"] img[alt="CloutKart"] { filter: none; }
 
   /* tabular figures for metrics / prices / timers — no layout shift */
   .tabular-nums,

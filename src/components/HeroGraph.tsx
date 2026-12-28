@@ -1237,7 +1237,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
                   }}
                 >
                   {node.kind === 'core' ? (
-                    <img className="hero-graph-core-logo" src="/cloutkart-favicon.png" alt="CloutKart" draggable={false} />
+                    <img className="hero-graph-core-logo" src="/cloutkart-favicon.png?v=5" alt="CloutKart" draggable={false} />
                   ) : node.kind === 'ad' && node.src ? (
                     <>
                       <img

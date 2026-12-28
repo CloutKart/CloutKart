@@ -1,4 +1,11 @@
 @font-face {
+  font-family: 'Chomsky';
+  src: url('/fonts/Chomsky.otf') format('opentype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
   font-family: 'Bebas Neue';
   src: url('/fonts/BebasNeue-Regular.ttf') format('truetype');
   font-style: normal;
@@ -66,7 +73,7 @@
 .home-header { background: var(--home-bg); color: var(--home-ink); border-bottom: 1px solid var(--home-border); }
 .home-header-inner { min-height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .home-brand { display: inline-flex; align-items: center; gap: 10px; font-family: 'Clout Bricolage', system-ui, sans-serif; font-weight: 700; font-size: 23px; letter-spacing: -.04em; white-space: nowrap; }
-.home-brand-icon { display: block; width: 38px; height: 38px; border-radius: 10px; object-fit: contain; box-shadow: 0 6px 18px -6px rgb(124 58 237 / .45); }
+.home-brand-icon { display: block; width: 38px; height: 38px; object-fit: contain; }
 .home-brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; background: #7c3aed; color: white; font-size: 18px; }
 .home-brand-mark span { color: #e2d5ff; }
 .home-nav, .home-header-actions { display: flex; align-items: center; gap: 28px; }
@@ -77,8 +84,8 @@
 .home-button-small { min-height: 43px; padding-inline: 17px; gap: 10px; font-size: 14px; }
 
 .home-hero { min-height: 640px; display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); align-items: center; gap: 48px; padding-block: 44px 72px; }
-.home-hero-copy h1 { margin: 20px 0 24px; font-size: clamp(48px, 5.5vw, 76px); line-height: 1.02; }
-.home-hero-copy > p { max-width: 30em; color: var(--home-body); font-size: 20px; line-height: 1.5; }
+.home-hero-copy h1 { margin: 20px 0 24px; font-family: 'Chomsky', Georgia, serif; font-size: clamp(48px, 5.5vw, 76px); font-weight: 400; line-height: 1.12; letter-spacing: 0; }
+.home-hero-copy > p { max-width: 30em; color: var(--home-body); font-family: 'Times New Roman', Times, serif; font-size: 20px; line-height: 1.5; }
 .home-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
 .home-text-link { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 53px; padding: 0 20px; border: 1px solid var(--home-border); border-radius: 8px; font-size: 15px; font-weight: 700; }
 .home-hero-note { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 30px; color: var(--home-muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
@@ -223,10 +230,10 @@
   flex: 1;
   margin: -.2cqw 0 .6cqw !important;
   color: #141210 !important;
-  font-family: 'Noto Serif Display', 'Cormorant Garamond', Georgia, serif !important;
-  font-stretch: 62.5%;
-  font-variation-settings: 'wdth' 62.5, 'wght' 800;
-  font-weight: 800 !important;
+  font-family: 'Chomsky', Georgia, serif !important;
+  font-stretch: normal;
+  font-variation-settings: normal;
+  font-weight: 400 !important;
   font-size: 10.6cqw;
   line-height: .96;
   letter-spacing: -.018em;
@@ -470,7 +477,7 @@
 .home-hand-human { clip-path: inset(0 49.37% 0 0); transform: translateX(var(--human-shift, 0%)); will-change: transform, opacity; }
 .home-hand-human--bw { z-index: 1; filter: drop-shadow(0 4px 5px rgb(41 31 19 / .38)) drop-shadow(0 16px 18px rgb(41 31 19 / .2)) drop-shadow(0 32px 30px rgb(41 31 19 / .12)); }
 .home-hand-human--color { z-index: 2; opacity: var(--human-color, 0); }
-.home-hand-robot { z-index: 3; clip-path: inset(0 0 0 50.63%); transform: translateX(var(--robot-shift, 0%)); filter: drop-shadow(0 4px 5px rgb(12 8 22 / .55)) drop-shadow(0 16px 18px rgb(12 8 22 / .36)) drop-shadow(0 32px 32px rgb(86 42 148 / .24)); will-change: transform; }
+.home-hand-robot { z-index: 3; clip-path: inset(0 0 0 50.63%); transform: translateX(var(--robot-shift, 0%)); filter: drop-shadow(0 4px 5px rgb(12 8 22 / .48)) drop-shadow(0 16px 18px rgb(12 8 22 / .25)); will-change: transform; }
 
 
 .home-pricing-heading { margin-bottom: 40px; }
@@ -620,7 +627,7 @@
   .home-section { padding-block: 64px; }
   .home-header-inner { min-height: 68px; flex-wrap: wrap; gap: 10px; padding-block: 10px; }
   .home-brand { font-size: 19px; gap: 8px; }
-  .home-brand-icon { width: 32px; height: 32px; border-radius: 9px; }
+  .home-brand-icon { width: 32px; height: 32px; }
   .home-brand-mark { width: 32px; height: 32px; }
   .home-header-actions { margin-left: auto; gap: 8px; }
   .home-nav { order: 3; width: 100%; justify-content: space-around; gap: 12px; border-top: 1px solid var(--home-border); padding-top: 9px; }
@@ -752,7 +759,7 @@
 .ck-paper--edition .ck-paper-inner { z-index: 1; display: flex; flex-direction: column; padding: 1.1cqw 2.5cqw 1cqw; min-height: 0; }
 .ck-edition-masthead { position: relative; z-index: 3; flex: none; padding-bottom: .55cqw; }
 .ck-edition-topline { padding: .32cqw 0; font-size: .65cqw; }
-.ck-edition-name { margin: .35cqw 0 .1cqw !important; font-size: 3cqw; }
+.ck-edition-name { margin: .35cqw 0 .1cqw !important; font-family: 'Chomsky', Georgia, serif; font-size: 3cqw; font-weight: 400; letter-spacing: 0; }
 .ck-edition-motto { margin: .2cqw 0 0 !important; font-size: .82cqw; }
 .ck-paper--edition .ck-paper-headline { position: relative; z-index: 3; flex: none; padding: .35cqw 0 .45cqw; font-size: 4.6cqw; line-height: 1; }
 .ck-edition-article { display: flex; flex: 1; flex-direction: column; min-height: 0; }
@@ -893,8 +900,8 @@
 .home-brand-icon {
   width: 36px;
   height: 36px;
-  border: 1px solid #8c857a;
-  border-radius: 3px;
+  border: 0;
+  border-radius: 0;
   box-shadow: none;
 }
 .home-nav, .home-header-actions { gap: clamp(14px, 2vw, 30px); }
@@ -978,7 +985,7 @@
 .ck-edition-read-button.is-open:hover svg { transform: rotate(180deg) translateX(-3px); }
 .ck-paper--edition > .home-arms .home-hand-human,
 .ck-paper--edition > .home-arms .home-hand-robot {
-  transition: transform .82s cubic-bezier(.22, 1, .36, 1);
+  transition: transform 1.45s cubic-bezier(.22, .61, .36, 1);
 }
 .ck-paper--edition.is-article-open > .home-arms .home-hand-human { transform: translate3d(-118%, 0, 0); }
 .ck-paper--edition.is-article-open > .home-arms .home-hand-robot { transform: translate3d(118%, 0, 0); }
