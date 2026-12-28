@@ -14,7 +14,6 @@ import { dominantColorFromFile } from '../lib/dominantColor';
 import { supabase } from '../lib/supabase';
 import { edgeFunctionError } from '../lib/edgeError';
 import { NotificationBell } from '../components/NotificationBell';
-import ThemeToggle from '../components/ThemeToggle';
 import { usePushNotifications } from '../hooks/usePushNotifications';
 
 type Tab = 'overview' | 'requests' | 'payments' | 'users' | 'portfolio' | 'cloutclub' | 'messages' | 'settings' | 'leads';
@@ -2001,7 +2000,6 @@ export default function Admin() {
         <div className="app-topbar hidden md:flex">
           <span className="app-crumb">Founder · <b>{activeLabel}</b></span>
           <div className="flex items-center gap-3">
-            <ThemeToggle />
             {user && <NotificationBell isAdmin={true} userId={user.id} />}
           </div>
         </div>
@@ -2014,7 +2012,6 @@ export default function Admin() {
               </button>
             ))}
           </div>
-          <ThemeToggle className="!h-9 !w-9 flex-shrink-0" />
           {user && <div className="flex-shrink-0"><NotificationBell isAdmin={true} userId={user.id} /></div>}
         </div>
 

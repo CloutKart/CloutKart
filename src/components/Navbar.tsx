@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Menu, X, ArrowRight, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import ThemeToggle from './ThemeToggle';
 
 interface Props {
   onSignupOpen: () => void;
@@ -126,12 +125,10 @@ export default function Navbar({ onSignupOpen }: Props) {
             </div>
 
             <div className="hidden md:flex items-center gap-3 h-full">
-              <ThemeToggle />
               <AuthButtons />
             </div>
 
             <div className="md:hidden flex items-center gap-2">
-              <ThemeToggle />
               <button
                 className="relative grid h-10 w-10 place-items-center rounded-full border touch-manipulation transition-colors duration-200"
                 style={{ borderColor: 'var(--border)', background: 'var(--surface-strong)', color: 'var(--ink)' }}

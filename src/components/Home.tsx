@@ -1,8 +1,7 @@
 ﻿import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Calendar, Check, Mail, Moon, Plus, Sun } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Calendar, Check, Mail, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { supabase } from '../lib/supabase';
 import handsArtwork from '../../ref.png';
 import handsUncoloredArtwork from '../../ref-uncolored.png';
@@ -77,6 +76,7 @@ function ProcessArt() {
   const [inView, setInView] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [articleOpen, setArticleOpen] = useState(false);
 
   const cancelPageHandoff = () => {
     const pending = pageHandoffRef.current;
@@ -253,7 +253,7 @@ function ProcessArt() {
 
   return (
     <div ref={artRef} className="home-process-art">
-      <div className="ck-paper ck-paper--edition">
+      <div className={`ck-paper ck-paper--edition${articleOpen ? ' is-article-open' : ''}`}>
         <div className="ck-paper-grain" aria-hidden="true" />
         <div className="ck-paper-inner">
           <header className="ck-edition-masthead">
@@ -276,13 +276,25 @@ function ProcessArt() {
 
           <article className="ck-edition-article">
             <header className="ck-edition-article-header">
-              <p className="ck-edition-kicker">Breaking news <span>&#10035;</span> The creative desk</p>
+              <div className="ck-edition-header-line">
+                <p className="ck-edition-kicker">Breaking news <span>&#10035;</span> The creative desk</p>
+                <button
+                  type="button"
+                  className={`ck-edition-read-button${articleOpen ? ' is-open' : ''}`}
+                  aria-pressed={articleOpen}
+                  aria-controls="ck-edition-story"
+                  onClick={() => setArticleOpen((open) => !open)}
+                >
+                  <span>{articleOpen ? 'Show the hands' : 'Read article'}</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </button>
+              </div>
               <h3>Local business owner blows his shit smooth off after receiving CloutKart creatives</h3>
               <p className="ck-edition-deck">Experts confirm unprecedented levels of sauce; competing agencies reportedly in shambles.</p>
               <p className="ck-edition-byline">By The Department of Certified Yapping <span> | </span> Satirical Edition</p>
             </header>
 
-            <div className="ck-edition-story-scroll" role="region" tabIndex={0} aria-label="CloutKart Daily article, scroll to read" onTouchStart={(event) => {
+            <div id="ck-edition-story" className="ck-edition-story-scroll" role="region" tabIndex={0} aria-label="CloutKart Daily article, scroll to read" onTouchStart={(event) => {
               const touch = event.touches[0];
               if (touch) articleTouchRef.current = { y: touch.clientY };
             }} onTouchMove={(event) => {
@@ -356,14 +368,22 @@ function ProcessArt() {
 
 export default function Home() {
   const { isLoggedIn, isAdmin } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const [selectedPlan, setSelectedPlan] = useState('');
   function choosePlan(name: string) {
     setSelectedPlan(name);
     document.getElementById('contact')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   return <div className="home-redesign">
-    <header className="home-header"><div className="home-container home-header-inner"><a href="#top" className="home-brand" aria-label="CloutKart home"><img className="home-brand-icon" src="/cloutkart-favicon.png" alt="" /><span>CloutKart</span></a><nav className="home-nav" aria-label="Main navigation"><a href="#process">How it works</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a></nav><div className="home-header-actions"><button type="button" className="home-theme-toggle" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} onClick={() => toggleTheme()}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}<span>{theme === 'dark' ? 'Light' : 'Dark'}</span></button>{isLoggedIn ? <Link className="home-account" to={isAdmin ? '/admin' : '/dashboard'}>Dashboard</Link> : <Link className="home-account" to="/login">Log in</Link>}<a className="home-button home-button-small" href="#contact">Let's talk <ArrowUpRight size={15} /></a></div></div></header>
+    <header className="home-header">
+      <div className="home-container home-header-inner">
+        <a href="#top" className="home-brand" aria-label="CloutKart home"><img className="home-brand-icon" src="/cloutkart-favicon.png" alt="" /><span>CloutKart</span></a>
+        <nav className="home-nav" aria-label="Main navigation"><a href="#process">How it works</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a></nav>
+        <div className="home-header-actions">
+          {isLoggedIn ? <Link className="home-account" to={isAdmin ? '/admin' : '/dashboard'}>Dashboard</Link> : <Link className="home-account" to="/login">Log in</Link>}
+          <a className="home-button home-button-small" href="#contact">Let's talk <ArrowUpRight size={15} /></a>
+        </div>
+      </div>
+    </header>
     <main id="top">
       <HeroGraph>
         <div className="home-hero-copy">

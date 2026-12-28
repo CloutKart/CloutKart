@@ -10,7 +10,6 @@ import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { edgeFunctionError } from '../lib/edgeError';
 import { NotificationBell } from '../components/NotificationBell';
-import ThemeToggle from '../components/ThemeToggle';
 import { usePushNotifications } from '../hooks/usePushNotifications';
 
 type Tab = 'overview' | 'creative' | 'gallery' | 'plan' | 'messages' | 'settings';
@@ -1188,7 +1187,6 @@ export default function Dashboard() {
         <div className="app-topbar hidden md:flex">
           <span className="app-crumb">Dashboard · <b>{activeLabel}</b></span>
           <div className="flex items-center gap-3">
-            <ThemeToggle />
             {user && <NotificationBell isAdmin={false} userId={user.id} />}
           </div>
         </div>
@@ -1201,7 +1199,6 @@ export default function Dashboard() {
               </button>
             ))}
           </div>
-          <ThemeToggle className="!h-9 !w-9 flex-shrink-0" />
           {user && <div className="flex-shrink-0"><NotificationBell isAdmin={false} userId={user.id} /></div>}
         </div>
 
