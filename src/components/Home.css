@@ -85,7 +85,7 @@
 
 .home-hero { min-height: 640px; display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); align-items: center; gap: 48px; padding-block: 44px 72px; }
 .home-hero-copy h1 { margin: 20px 0 24px; font-family: 'Chomsky', Georgia, serif; font-size: clamp(48px, 5.5vw, 76px); font-weight: 400; line-height: 1.12; letter-spacing: 0; }
-.home-hero-copy > p { max-width: 30em; color: var(--home-body); font-family: 'Times New Roman', Times, serif; font-size: 20px; line-height: 1.5; }
+.home-hero-copy > p { max-width: 30em; color: var(--home-body); font-family: 'Times New Roman', Times, serif; font-size: 18px; line-height: 1.5; }
 .home-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
 .home-text-link { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 53px; padding: 0 20px; border: 1px solid var(--home-border); border-radius: 8px; font-size: 15px; font-weight: 700; }
 .home-hero-note { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 30px; color: var(--home-muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
@@ -230,10 +230,10 @@
   flex: 1;
   margin: -.2cqw 0 .6cqw !important;
   color: #141210 !important;
-  font-family: 'Chomsky', Georgia, serif !important;
-  font-stretch: normal;
-  font-variation-settings: normal;
-  font-weight: 400 !important;
+  font-family: 'Noto Serif Display', 'Cormorant Garamond', Georgia, serif !important;
+  font-stretch: 62.5%;
+  font-variation-settings: 'wdth' 62.5, 'wght' 800;
+  font-weight: 800 !important;
   font-size: 10.6cqw;
   line-height: .96;
   letter-spacing: -.018em;
@@ -903,6 +903,11 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
+}
+.home-header .home-brand {
+  font-family: 'Chomsky', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 .home-nav, .home-header-actions { gap: clamp(14px, 2vw, 30px); }
 .home-nav a, .home-account {

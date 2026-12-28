@@ -111,13 +111,13 @@
   pointer-events: none;
 }
 .hero-graph-side-copy .home-hero-copy h1 {
-  margin: 14px 0 18px;
+  margin: 0 0 16px;
   font-size: clamp(40px, 4.1vw, 96px);
   line-height: 1.02;
 }
 .hero-graph-side-copy .home-hero-copy > p {
   max-width: 24em;
-  font-size: clamp(15px, 1.15vw, 24px);
+  font-size: clamp(14px, 1.05vw, 22px);
   line-height: 1.5;
 }
 .hero-graph-side-copy .home-hero-actions {
@@ -128,10 +128,10 @@
 }
 .hero-graph-side-copy .home-button,
 .hero-graph-side-copy .home-text-link {
-  min-height: clamp(46px, 3.2vw, 62px);
-  padding-inline: clamp(16px, 1.25vw, 26px);
-  font-size: clamp(13px, .92vw, 18px);
-  gap: 10px;
+  min-height: clamp(42px, 2.8vw, 54px);
+  padding-inline: clamp(13px, 1vw, 22px);
+  font-size: clamp(12px, .82vw, 16px);
+  gap: 8px;
 }
 .hero-graph-side-copy .home-hero-note {
   justify-content: flex-start;
@@ -668,8 +668,8 @@
     width: calc(100% - 32px);
     padding: 28px 0 6px;
   }
-  .hero-graph-mobile-copy .home-hero-copy h1 { font-size: clamp(40px, 11vw, 56px); margin: 12px 0 14px; }
-  .hero-graph-mobile-copy .home-hero-copy > p { font-size: 15.5px; max-width: 24em; }
+  .hero-graph-mobile-copy .home-hero-copy h1 { font-size: clamp(40px, 11vw, 56px); margin: 0 0 14px; }
+  .hero-graph-mobile-copy .home-hero-copy > p { font-size: 14.5px; max-width: 24em; }
   .hero-graph-mobile-copy .home-hero-actions {
     width: 100%;
     max-width: 360px;
@@ -679,10 +679,10 @@
   .hero-graph-mobile-copy .home-button,
   .hero-graph-mobile-copy .home-text-link {
     flex: 1 1 140px;
-    min-height: 48px;
-    padding-inline: 14px;
-    font-size: 14px;
-    gap: 8px;
+    min-height: 44px;
+    padding-inline: 12px;
+    font-size: 13px;
+    gap: 6px;
   }
   .hero-graph-mobile-copy .home-hero-note {
     margin-top: 16px;
@@ -899,7 +899,7 @@
   .hero-graph-side-copy { width: min(34vw, 560px); background: transparent; box-shadow: none; }
   [data-theme='light'] .hero-graph-side-copy { background: transparent; box-shadow: none; }
   .hero-graph-side-copy .home-hero-copy { color: #161412; }
-  .hero-graph-side-copy .home-hero-copy h1 { font-size: clamp(66px, 6.2vw, 124px); line-height: .98; letter-spacing: 0; }
+  .hero-graph-side-copy .home-hero-copy h1 { margin: 0 0 16px; font-size: clamp(66px, 6.2vw, 124px); line-height: .98; letter-spacing: 0; }
   .hero-graph-side-copy .home-hero-copy > p { max-width: 24em; color: #514a42; line-height: 1.6; }
   .hero-graph-side-copy .home-hero-copy h1 em { color: #161412; }
   .hero-graph-side-copy .home-eyebrow,
@@ -907,7 +907,7 @@
 }
 @media (max-width: 900px) {
   .hero-graph-mobile-copy .home-hero-copy { color: #161412; }
-  .hero-graph-mobile-copy .home-hero-copy h1 { font-size: clamp(56px, 8.5vw, 84px); line-height: .98; letter-spacing: 0; }
+  .hero-graph-mobile-copy .home-hero-copy h1 { margin: 0 0 14px; font-size: clamp(56px, 8.5vw, 84px); line-height: .98; letter-spacing: 0; }
   .hero-graph-mobile-copy .home-hero-copy h1 em { color: #161412; }
   .hero-graph-mobile-copy .home-hero-copy > p { color: #514a42; }
   .hero-graph-mobile-copy .home-eyebrow,
@@ -917,7 +917,7 @@
 }
 @media (max-width: 640px) {
   .hero-graph-mobile-copy .home-hero-copy { color: #161412; }
-  .hero-graph-mobile-copy .home-hero-copy h1 { font-size: clamp(52px, 14vw, 76px); line-height: .98; letter-spacing: 0; }
+  .hero-graph-mobile-copy .home-hero-copy h1 { margin: 0 0 14px; font-size: clamp(52px, 14vw, 76px); line-height: .98; letter-spacing: 0; }
   .hero-graph-mobile-copy .home-hero-copy h1 em { color: #161412; }
   .hero-graph-mobile-copy .home-hero-copy > p { color: #514a42; line-height: 1.6; }
   .hero-graph-mobile-copy .home-eyebrow,
@@ -968,7 +968,7 @@
   .hero-graph-mobile-copy .home-hero-copy .home-text-link {
     gap: 5px;
     padding-inline: 8px;
-    font-size: clamp(10px, 3vw, 12px);
+    font-size: clamp(10px, 2.9vw, 11px);
     letter-spacing: .04em;
     white-space: nowrap;
   }

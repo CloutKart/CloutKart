@@ -387,7 +387,6 @@ export default function Home() {
     <main id="top">
       <HeroGraph>
         <div className="home-hero-copy">
-          <span className="home-eyebrow"><span className="home-dot" /> CREATIVE THAT KEEPS UP</span>
           <h1>Creation,<br /><em>Reimagined.</em></h1>
           <p>Fresh creative for brands ready to make an impression. From your first idea to ads ready to run.</p>
           <div className="home-hero-actions">
