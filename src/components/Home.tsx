@@ -12,10 +12,10 @@ import './Home.css';
 type Plan = { name: string; price: string; period: string; description: string; features: string[]; featured?: boolean };
 
 const plans: Plan[] = [
-  { name: 'Pay Per Campaign', price: '₹2,000', period: 'per ad', description: 'For the creative you need, when you need it.', features: ['Pay per ad', 'Made for your brand'] },
+  { name: 'Pay Per Campaign', price: '₹1,999', period: 'per ad', description: 'For the creative you need, when you need it.', features: ['Pay per ad', 'Made for your brand'] },
   { name: 'Starter trial', price: '₹19,999', period: 'for 2 weeks', description: 'A short first run to get to know our process.', features: ['Two-week trial', 'Creative made for your brand'] },
   { name: 'Campaign management', price: '₹39,999', period: 'per month', description: 'Ongoing creative production and coordination.', features: ['Monthly creative management', 'Creative production and coordination'] },
-  { name: 'Scale', price: '₹60,000', period: 'per month', description: 'More creative to keep your brand moving.', features: ['30 static ads', '10 video ads', 'Hooks and landing pages included'], featured: true },
+  { name: 'Scale', price: '₹59,999', period: 'per month', description: 'More creative to keep your brand moving.', features: ['30 static ads', '10 video ads', 'Hooks and landing pages included'], featured: true },
 ];
 
 const faqs = [
@@ -47,8 +47,8 @@ function HomeContact({ selectedPlan }: { selectedPlan: string }) {
     } catch { setStatus('error'); }
   }
 
-  return <section className="home-contact home-section" id="contact"><div className="home-container home-contact-grid">
-    <div><span className="home-eyebrow">03 / LET'S TALK</span><h2>Good ideas<br /><em>start here.</em></h2><p>Tell us a little about your brand and what you need. We'll take it from there.</p><a className="home-email" href="mailto:inquiry@clout-kart.com">inquiry@clout-kart.com <ArrowUpRight size={17} /></a></div>
+  return <div className="home-contact-column">
+    <div className="home-contact-intro"><span className="home-eyebrow">03 / LET'S TALK</span><h2>Good ideas<br /><em>start here.</em></h2><p>Tell us a little about your brand and what you need. We'll take it from there.</p><a className="home-email" href="mailto:inquiry@clout-kart.com">inquiry@clout-kart.com <ArrowUpRight size={17} /></a></div>
     <form className="home-form" onSubmit={(event) => void submit(event)}>
       <div className="home-form-title"><div><span className="home-eyebrow">YOUR NEXT MOVE</span><h3>Let's make something.</h3></div><ArrowDownRight size={27} /></div>
       {selectedPlan && <div className="home-selected">Interested in <strong>{selectedPlan}</strong></div>}
@@ -63,7 +63,7 @@ function HomeContact({ selectedPlan }: { selectedPlan: string }) {
       {status === 'error' && <p className="home-form-feedback home-form-error" role="alert">We couldn't send your inquiry. Please try again or email us directly.</p>}
       <button className="home-button home-button-dark" type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Sending…' : 'Send inquiry'} <ArrowRight size={17} /></button>
     </form>
-  </div></section>;
+  </div>;
 }
 
 const PAPER_WORDS = ['BRIEF.', 'MAKE.', 'REPEAT.'] as const;
@@ -71,10 +71,74 @@ const PAPER_TOTAL_CHARS = PAPER_WORDS.reduce((sum, w) => sum + w.length, 0);
 
 function ProcessArt() {
   const artRef = useRef<HTMLDivElement>(null);
+  const articleTouchRef = useRef<{ y: number } | null>(null);
+  const pageHandoffRef = useRef<{ frame: number; target: number } | null>(null);
   const [typedChars, setTypedChars] = useState(0);
   const [inView, setInView] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+
+  const cancelPageHandoff = () => {
+    const pending = pageHandoffRef.current;
+    if (pending?.frame) window.cancelAnimationFrame(pending.frame);
+    pageHandoffRef.current = null;
+  };
+
+  const handoffPageScroll = (delta: number) => {
+    if (!delta) return;
+    const pending = pageHandoffRef.current ?? { frame: 0, target: window.scrollY };
+    pageHandoffRef.current = pending;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    pending.target = Math.max(0, Math.min(maxScroll, pending.target + delta));
+
+    if (pending.frame) return;
+    const tick = () => {
+      const currentMax = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      pending.target = Math.max(0, Math.min(currentMax, pending.target));
+      const remaining = pending.target - window.scrollY;
+      if (Math.abs(remaining) <= 1) {
+        if (Math.abs(remaining) > 0.25) window.scrollBy({ top: remaining, behavior: 'instant' });
+        pending.frame = 0;
+        if (pageHandoffRef.current === pending) pageHandoffRef.current = null;
+        return;
+      }
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        window.scrollBy({ top: remaining, behavior: 'instant' });
+        pending.frame = 0;
+        if (pageHandoffRef.current === pending) pageHandoffRef.current = null;
+        return;
+      }
+
+      const step = Math.sign(remaining) * Math.min(Math.abs(remaining), Math.max(1, Math.abs(remaining) * 0.2));
+      window.scrollBy({ top: step, behavior: 'instant' });
+      pending.frame = window.requestAnimationFrame(tick);
+    };
+    pending.frame = window.requestAnimationFrame(tick);
+  };
+
+  useEffect(() => () => {
+    const pending = pageHandoffRef.current;
+    if (pending?.frame) window.cancelAnimationFrame(pending.frame);
+    pageHandoffRef.current = null;
+  }, []);
+
+  useEffect(() => {
+    const continuePageHandoff = (event: WheelEvent) => {
+      if (!pageHandoffRef.current) return;
+      const overArticle = event.composedPath().some((target) => target instanceof Element && target.classList.contains('ck-edition-story-scroll'));
+      if (overArticle) return;
+      event.preventDefault();
+      const delta = event.deltaMode === WheelEvent.DOM_DELTA_LINE
+        ? event.deltaY * 32
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+          ? event.deltaY * window.innerHeight
+          : event.deltaY;
+      handoffPageScroll(delta);
+    };
+    window.addEventListener('wheel', continuePageHandoff, { capture: true, passive: false });
+    return () => window.removeEventListener('wheel', continuePageHandoff, true);
+  }, []);
 
   useEffect(() => {
     const art = artRef.current;
@@ -218,7 +282,42 @@ function ProcessArt() {
               <p className="ck-edition-byline">By The Department of Certified Yapping <span> | </span> Satirical Edition</p>
             </header>
 
-            <div className="ck-edition-story-scroll" role="region" tabIndex={0} aria-label="CloutKart Daily article, scroll to read" onTouchStart={(event) => event.currentTarget.focus({ preventScroll: true })}>
+            <div className="ck-edition-story-scroll" role="region" tabIndex={0} aria-label="CloutKart Daily article, scroll to read" onTouchStart={(event) => {
+              const touch = event.touches[0];
+              if (touch) articleTouchRef.current = { y: touch.clientY };
+            }} onTouchMove={(event) => {
+              const touch = event.touches[0];
+              const previous = articleTouchRef.current;
+              if (!touch || !previous) return;
+              const article = event.currentTarget;
+              const pageDelta = previous.y - touch.clientY;
+              const atTop = article.scrollTop <= 1;
+              const atBottom = article.scrollTop + article.clientHeight >= article.scrollHeight - 1;
+              const yieldsToPage = (pageDelta > 0 && atBottom) || (pageDelta < 0 && atTop) || article.scrollHeight <= article.clientHeight;
+              if (yieldsToPage) {
+                event.preventDefault();
+                handoffPageScroll(pageDelta);
+              } else if (pageHandoffRef.current) {
+                cancelPageHandoff();
+              }
+              articleTouchRef.current = { y: touch.clientY };
+            }} onTouchEnd={() => { articleTouchRef.current = null; }} onTouchCancel={() => { articleTouchRef.current = null; }} onWheel={(event) => {
+              const article = event.currentTarget;
+              const atTop = article.scrollTop <= 1;
+              const atBottom = article.scrollTop + article.clientHeight >= article.scrollHeight - 1;
+              const isScrollable = article.scrollHeight > article.clientHeight;
+              if (isScrollable && ((event.deltaY < 0 && atTop) || (event.deltaY > 0 && atBottom))) {
+                event.preventDefault();
+                const delta = event.deltaMode === WheelEvent.DOM_DELTA_LINE
+                  ? event.deltaY * 32
+                  : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+                    ? event.deltaY * window.innerHeight
+                    : event.deltaY;
+                handoffPageScroll(delta);
+              } else if (pageHandoffRef.current) {
+                cancelPageHandoff();
+              }
+            }}>
             <div className="ck-edition-story">
               <p>In an absolutely diabolical turn of events, a local business owner reportedly blew his shit smooth off after opening a folder containing his brand's latest creatives produced by CloutKart.</p>
               <p>What began as a routine creative delivery quickly escalated into a <strong className="ck-punchline">generational crashout.</strong> The client, who initially requested something &ldquo;clean and professional,&rdquo; was left physically incapable of comprehending the sheer levels of sauce contained within the campaign.</p>
@@ -281,7 +380,7 @@ export default function Home() {
 
       <section className="home-process" id="process" aria-label="How it works"><ProcessArt /></section>
       <section className="home-pricing home-section" id="pricing"><div className="home-container"><div className="home-section-heading home-pricing-heading"><div><span className="home-eyebrow">02 / THE PLANS</span><h2>Good creative.<br /><em>Clear pricing.</em></h2></div><p>Pick the pace that works for your brand. We'll help you find the right fit.</p></div><div className="home-pricing-grid">{plans.map((plan, index) => <article className={`home-plan${plan.featured ? ' home-plan-featured' : ''}`} key={plan.name}><div className="home-plan-top"><span>0{index + 1} / {plan.name.toUpperCase()}</span><ArrowUpRight size={18} /></div><h3>{plan.name}</h3><p>{plan.description}</p><div className="home-price">{plan.price}<span> / {plan.period}</span></div><ul>{plan.features.map((feature) => <li key={feature}><Check size={15} /> {feature}</li>)}</ul><button type="button" className="home-plan-button" onClick={() => choosePlan(plan.name)}>Enquire about {plan.name} <ArrowRight size={16} /></button></article>)}</div></div></section>
-      <section className="home-founder home-section" aria-labelledby="founder-heading"><div className="home-container home-founder-grid">
+      <section className="home-founder-contact home-section" id="contact" aria-labelledby="founder-heading"><div className="home-founder-contact-grid">
         <div className="home-founders-stack">
           <div className="home-founders-pair">
             <figure className="home-founder-card">
@@ -333,9 +432,18 @@ export default function Home() {
             <a className="home-founder-mail" href="mailto:shivam@clout-kart.com"><Mail size={15} aria-hidden="true" /> shivam@clout-kart.com <ArrowUpRight size={15} /></a>
           </div>
         </div>
+        <HomeContact selectedPlan={selectedPlan} />
+        <div className="home-faq-grid home-founder-faq" aria-labelledby="founder-faq-heading">
+          <div>
+            <span className="home-eyebrow">THE DETAILS</span>
+            <h2 id="founder-faq-heading">Good<br /><em>questions.</em></h2>
+            <p>Still curious? We're always happy to talk.</p>
+          </div>
+          <div className="home-founder-faq-list">
+            {faqs.map((faq) => <details key={faq.q}><summary>{faq.q}<Plus size={19} /></summary><p>{faq.a}</p></details>)}
+          </div>
+        </div>
       </div></section>
-      <section className="home-faq home-section"><div className="home-container home-faq-grid"><div><span className="home-eyebrow">THE DETAILS</span><h2>Good<br /><em>questions.</em></h2><p>Still curious? We're always happy to talk.</p></div><div>{faqs.map((faq) => <details key={faq.q}><summary>{faq.q}<Plus size={19} /></summary><p>{faq.a}</p></details>)}</div></div></section>
-      <HomeContact selectedPlan={selectedPlan} />
     </main>
     <footer className="home-footer"><div className="home-container home-footer-inner"><a href="#top" className="home-brand"><img className="home-brand-icon" src="/cloutkart-favicon.png" alt="" /><span>CloutKart</span></a><p>CREATION, REIMAGINED. <span>✳</span></p><div>© {new Date().getFullYear()} CloutKart <Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div></div></footer>
   </div>;

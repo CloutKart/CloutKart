@@ -83,7 +83,7 @@ function fitAspectBox(naturalW: number, naturalH: number, targetArea: number, ma
   return { width, height, radius: Math.round(Math.hypot(width, height) * 0.52) };
 }
 
-/* ── Unified Obsidian Constellation (15 Static Ads + 5 Live Muted Videos = 20 Creatives) ── */
+/* Unified Obsidian Constellation (15 Static Ads + 7 Live Muted Videos = 22 Creatives) */
 const ALL_NODES: GraphNode[] = [
   // Pure CloutKart favicon core right in the middle
   { id: 'core', label: 'CloutKart', kind: 'core', radius: 52, width: 92, height: 92, seedX: 0.50, seedY: 0.46 },
@@ -100,7 +100,6 @@ const ALL_NODES: GraphNode[] = [
   { id: 'flowers', label: 'Bloom Crochet', kind: 'ad', cluster: 'crochet', src: '/Flowers.png', alt: 'Crochet flower product ad', radius: 66, width: 96, height: 128, seedX: 0.33, seedY: 0.14 },
   { id: 'luffy', label: 'Straw Hat Keychain', kind: 'ad', cluster: 'crochet', src: '/Luffy.png', alt: 'Straw hat crochet keychain ad', radius: 64, width: 92, height: 130, seedX: 0.43, seedY: 0.13 },
   { id: 'backpack', label: 'Unpack The Adventure', kind: 'ad', cluster: 'products', src: `${SB}/images/e2c3dc6f-c11d-42f5-acbd-fe3ac62bf75d/1779955494894-0.png`, alt: 'Canvas travel backpack flatlay ad', radius: 62, width: 108, height: 108, seedX: 0.53, seedY: 0.12 },
-  { id: 'vid-wildcard', label: 'Wild Card Pre-Workout', kind: 'video', cluster: 'products', src: `${SB}/sections/video-c04e7f9b-b9df-425d-880a-c5c3f4294d0a-1786453653193.mp4`, poster: `${SB}/sections/1786453627593.png`, alt: 'Wild Card pre-workout video ad', radius: 104, width: 150, height: 220, seedX: 0.64, seedY: 0.15 },
   { id: 'cloak', label: 'Cloak Graphic Tee', kind: 'ad', cluster: 'streetwear', src: `${SB}/sections/1780407676856.png`, alt: 'Cloak anime streetwear tee ad', radius: 62, width: 108, height: 108, seedX: 0.76, seedY: 0.13 },
   { id: 'elevator', label: 'Steel Mirror Fit', kind: 'ad', cluster: 'streetwear', src: '/adsamples/elevator-mirror.jpeg', alt: 'Streetwear elevator editorial', radius: 62, width: 96, height: 120, seedX: 0.86, seedY: 0.14 },
   { id: 'rooftop', label: 'Rooftop Denim', kind: 'ad', cluster: 'streetwear', src: '/adsamples/rooftop-denim.jpeg', alt: 'Blue-hour rooftop denim campaign', radius: 64, width: 98, height: 122, seedX: 0.94, seedY: 0.18 },
@@ -109,6 +108,8 @@ const ALL_NODES: GraphNode[] = [
   { id: 'fishes', label: 'Ocean Charms', kind: 'ad', cluster: 'crochet', src: '/Fishes.png', alt: 'Crochet fish bag charm ad', radius: 60, width: 106, height: 106, seedX: 0.34, seedY: 0.44 },
   { id: 'vid-boom', label: 'BOOM Energy Reel', kind: 'video', cluster: 'products', src: `${SB}/sections/video-349c0177-8763-44aa-b45c-0696e4e40e20-1786280981762.mp4`, poster: `${SB}/sections/1786280969687.png`, alt: 'BOOM cotton candy energy drink video ad', radius: 108, width: 138, height: 242, seedX: 0.62, seedY: 0.44 },
   { id: 'vid-otakawa', label: 'Otakawa Fragrances', kind: 'video', cluster: 'streetwear', src: `${SB}/sections/video-2e7a4df5-6bec-4c11-9f12-879d2e9d8abe-1786851132582.mp4`, alt: 'Otakawa Fragrances cinematic video ad', radius: 108, width: 176, height: 176, seedX: 0.81, seedY: 0.41 },
+  { id: 'vid-campfire-fit', label: 'Campfire Outerwear', kind: 'video', cluster: 'streetwear', src: '/adsamples/newsamp-motion-01.mp4', alt: 'Outdoor activewear video beside a campfire', radius: 118, width: 148, height: 264, seedX: 0.20, seedY: 0.38 },
+  { id: 'vid-gymwear-fit', label: 'Gymwear Fit Check', kind: 'video', cluster: 'streetwear', src: '/adsamples/newsamp-motion-02.mp4', alt: 'Gymwear fit check video in a training studio', radius: 118, width: 148, height: 264, seedX: 0.85, seedY: 0.28 },
   { id: 'crosswalk', label: 'Crosswalk Stride', kind: 'ad', cluster: 'streetwear', src: '/adsamples/crosswalk-stride.jpeg', alt: 'City crosswalk denim campaign', radius: 64, width: 98, height: 122, seedX: 0.95, seedY: 0.48 },
 
   // Lower band — Crochet, Products, Skincare Video, Streetwear Reel & Denim
@@ -117,9 +118,9 @@ const ALL_NODES: GraphNode[] = [
   { id: 'boom', label: 'BOOM Static', kind: 'ad', cluster: 'products', src: `${SB}/sections/1786280969687.png`, alt: 'BOOM cotton candy energy drink static ad', radius: 64, width: 84, height: 148, seedX: 0.49, seedY: 0.79 },
   { id: 'creatine', label: 'Sparkling Creatine', kind: 'ad', cluster: 'products', src: '/adsamples/sparkling-creatine.jpeg', alt: 'Sparkling berry creatine splash ad', radius: 64, width: 82, height: 148, seedX: 0.56, seedY: 0.79 },
   { id: 'vid-sleakco', label: 'SleakCo Skincare', kind: 'video', cluster: 'products', src: `${SB}/sections/video-0be94310-f109-44ac-a90a-ff02f5f8afc8-1786775058214.mp4`, alt: 'SleakCo Skincare UGC video ad', radius: 106, width: 154, height: 206, seedX: 0.66, seedY: 0.76 },
-  { id: 'wildcard', label: 'Wild Card Static', kind: 'ad', cluster: 'products', src: `${SB}/sections/1786453627593.png`, alt: 'Wild Card green apple pre-workout ad', radius: 62, width: 90, height: 132, seedX: 0.76, seedY: 0.80 },
   { id: 'concrete', label: 'Concrete Wash', kind: 'ad', cluster: 'streetwear', src: '/adsamples/concrete-denim.jpeg', alt: 'Minimalist concrete wall denim flatlay', radius: 60, width: 94, height: 118, seedX: 0.82, seedY: 0.77 },
   { id: 'vid-reel', label: 'Streetwear Reel', kind: 'video', cluster: 'streetwear', src: encodeURI('/WhatsApp Video 2026-12-27 at 13.26.53.mp4'), alt: 'Featured streetwear video reel', radius: 108, width: 146, height: 222, seedX: 0.90, seedY: 0.75 },
+  { id: 'vid-boots-lifestyle', label: 'Boots by the Ride', kind: 'video', cluster: 'streetwear', src: '/adsamples/newsamp-motion-03.mp4', alt: 'Leather boots beside a car in a streetwear video', radius: 118, width: 148, height: 264, seedX: 0.95, seedY: 0.61 },
   { id: 'cargo', label: 'Cargo Denim Studio', kind: 'ad', cluster: 'streetwear', src: `${SB}/sections/1779962448058.png`, alt: 'Wide-leg blue cargo denim studio shoot', radius: 62, width: 104, height: 104, seedX: 0.96, seedY: 0.75 },
 ];
 
@@ -147,7 +148,6 @@ const ALL_EDGES: GraphEdge[] = [
   // Editorial links
   { id: 'ed-luffy', source: 'editorial', target: 'luffy', restLength: 220, strength: 0.02 },
   { id: 'ed-backpack', source: 'editorial', target: 'backpack', restLength: 125, strength: 0.032 },
-  { id: 'ed-wildcard-v', source: 'editorial', target: 'vid-wildcard', restLength: 130, strength: 0.03 },
   { id: 'ed-cloak', source: 'editorial', target: 'cloak', restLength: 235, strength: 0.02 },
 
   // Products links
@@ -155,14 +155,15 @@ const ALL_EDGES: GraphEdge[] = [
   { id: 'pr-boom-v', source: 'products', target: 'vid-boom', restLength: 165, strength: 0.032 },
   { id: 'pr-creatine', source: 'products', target: 'creatine', restLength: 150, strength: 0.032 },
   { id: 'pr-sleakco-v', source: 'products', target: 'vid-sleakco', restLength: 165, strength: 0.03 },
-  { id: 'pr-wildcard', source: 'products', target: 'wildcard', restLength: 240, strength: 0.024 },
-  { id: 'pr-wildcard-v', source: 'products', target: 'vid-wildcard', restLength: 390, strength: 0.01 },
 
   // Streetwear links
   { id: 'sw-cloak', source: 'streetwear', target: 'cloak', restLength: 200, strength: 0.028 },
   { id: 'sw-elevator', source: 'streetwear', target: 'elevator', restLength: 265, strength: 0.022 },
   { id: 'sw-rooftop', source: 'streetwear', target: 'rooftop', restLength: 345, strength: 0.018 },
   { id: 'sw-otakawa-v', source: 'streetwear', target: 'vid-otakawa', restLength: 155, strength: 0.034 },
+  { id: 'sw-campfire-v', source: 'streetwear', target: 'vid-campfire-fit', restLength: 300, strength: 0.02 },
+  { id: 'sw-gymwear-v', source: 'streetwear', target: 'vid-gymwear-fit', restLength: 210, strength: 0.026 },
+  { id: 'sw-boots-v', source: 'streetwear', target: 'vid-boots-lifestyle', restLength: 325, strength: 0.018 },
   { id: 'sw-crosswalk', source: 'streetwear', target: 'crosswalk', restLength: 325, strength: 0.018 },
   { id: 'sw-concrete', source: 'streetwear', target: 'concrete', restLength: 350, strength: 0.014 },
 
@@ -189,8 +190,36 @@ const CLUSTER_FILTERS = [
 
 const NODE_INDEX = new Map(ALL_NODES.map((node, index) => [node.id, index]));
 // Presentation tiers keep the existing simulation and node interactions intact.
-const FEATURED_NODE_IDS = new Set(['flowers', 'vid-wildcard', 'vid-boom', 'crosswalk', 'vid-reel']);
+const FEATURED_NODE_IDS = new Set(['flowers', 'vid-boom', 'crosswalk', 'vid-reel']);
 const PERIPHERAL_NODE_IDS = new Set(['rooftop', 'cargo', 'patrick', 'concrete']);
+
+function getNodeVisualScale(node: GraphNode): number {
+  if (node.kind === 'core') return 96 / node.width;
+  if (FEATURED_NODE_IDS.has(node.id)) return 1.15;
+  if (PERIPHERAL_NODE_IDS.has(node.id)) return 0.82;
+  return 1;
+}
+
+function getBoxEdgePoint(
+  from: SimNode,
+  to: SimNode,
+  width: number,
+  height: number,
+  scale: number,
+): [number, number] {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  if (Math.abs(dx) + Math.abs(dy) < 0.001) return [from.x, from.y];
+
+  const halfWidth = Math.max(0.5, width * scale * 0.5);
+  const halfHeight = Math.max(0.5, height * scale * 0.5);
+  const edgeFactor = Math.min(
+    1,
+    Math.abs(dx) > 0.001 ? halfWidth / Math.abs(dx) : Number.POSITIVE_INFINITY,
+    Math.abs(dy) > 0.001 ? halfHeight / Math.abs(dy) : Number.POSITIVE_INFINITY,
+  );
+  return [from.x + dx * edgeFactor, from.y + dy * edgeFactor];
+}
 
 function buildAdjacency() {
   const map = new Map<string, Set<string>>();
@@ -264,7 +293,6 @@ const MOBILE_SEEDS: Record<string, [number, number]> = {
   flowers: [0.11, 0.13],
   luffy: [0.28, 0.11],
   backpack: [0.44, 0.10],
-  'vid-wildcard': [0.60, 0.12],
   cloak: [0.76, 0.11],
   elevator: [0.90, 0.14],
 
@@ -275,6 +303,9 @@ const MOBILE_SEEDS: Record<string, [number, number]> = {
   // Mid flanks
   'vid-boom': [0.12, 0.54],
   'vid-otakawa': [0.88, 0.53],
+  'vid-campfire-fit': [0.10, 0.47],
+  'vid-gymwear-fit': [0.90, 0.21],
+  'vid-boots-lifestyle': [0.90, 0.58],
 
   // Lower sides
   patrick: [0.10, 0.73],
@@ -285,7 +316,6 @@ const MOBILE_SEEDS: Record<string, [number, number]> = {
   boom: [0.27, 0.90],
   creatine: [0.41, 0.90],
   'vid-sleakco': [0.55, 0.90],
-  wildcard: [0.69, 0.90],
   concrete: [0.81, 0.88],
   'vid-reel': [0.89, 0.87],
   cargo: [0.35, 0.49],
@@ -603,6 +633,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
   const syncDom = useCallback(() => {
     const sim = simRef.current;
     if (sim.length !== ALL_NODES.length) return;
+    const graphScale = sizeRef.current.scale;
 
     for (let i = 0; i < ALL_NODES.length; i += 1) {
       const el = nodeRefs.current[i];
@@ -617,10 +648,18 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
       const si = NODE_INDEX.get(edge.source);
       const ti = NODE_INDEX.get(edge.target);
       if (si === undefined || ti === undefined) continue;
-      line.setAttribute('x1', sim[si].x.toFixed(1));
-      line.setAttribute('y1', sim[si].y.toFixed(1));
-      line.setAttribute('x2', sim[ti].x.toFixed(1));
-      line.setAttribute('y2', sim[ti].y.toFixed(1));
+      const sourceNode = ALL_NODES[si];
+      const targetNode = ALL_NODES[ti];
+      const sourceDim = dimsRef.current.get(sourceNode.id) ?? sourceNode;
+      const targetDim = dimsRef.current.get(targetNode.id) ?? targetNode;
+      const sourceScale = graphScale * getNodeVisualScale(sourceNode);
+      const targetScale = graphScale * getNodeVisualScale(targetNode);
+      const [x1, y1] = getBoxEdgePoint(sim[si], sim[ti], sourceDim.width, sourceDim.height, sourceScale);
+      const [x2, y2] = getBoxEdgePoint(sim[ti], sim[si], targetDim.width, targetDim.height, targetScale);
+      line.setAttribute('x1', x1.toFixed(1));
+      line.setAttribute('y1', y1.toFixed(1));
+      line.setAttribute('x2', x2.toFixed(1));
+      line.setAttribute('y2', y2.toFixed(1));
     }
   }, []);
 
@@ -674,6 +713,8 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
     cam.tx += (targetTx - cam.tx) * ease;
     cam.ty += (targetTy - cam.ty) * ease;
 
+    cameraEl.style.setProperty('--graph-camera-zoom', cam.zoom.toFixed(4));
+    cameraEl.style.setProperty('--graph-camera-inverse-zoom', (1 / cam.zoom).toFixed(4));
     cameraEl.style.transform = `translate3d(${cam.tx.toFixed(2)}px, ${cam.ty.toFixed(2)}px, 0) scale(${cam.zoom.toFixed(4)})`;
   }, []);
 
@@ -698,6 +739,8 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
     setHoveredId(null);
     cameraStateRef.current = { tx: 0, ty: 0, zoom: 1 };
     if (cameraRef.current) {
+      cameraRef.current.style.setProperty('--graph-camera-zoom', '1');
+      cameraRef.current.style.setProperty('--graph-camera-inverse-zoom', '1');
       cameraRef.current.style.transform = 'translate3d(0px, 0px, 0) scale(1)';
     }
     syncDom();
@@ -1227,7 +1270,10 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
                   ) : (
                     <>
                       <span className="hero-graph-dot" aria-hidden="true" />
-                      <span className="hero-graph-hub-label">{node.label}</span>
+                      <span className="hero-graph-hub-label">
+                        <span className="hero-graph-hub-label-base">{node.label}</span>
+                        <span className="hero-graph-hub-label-sharp" aria-hidden="true">{node.label}</span>
+                      </span>
                     </>
                   )}
                 </button>

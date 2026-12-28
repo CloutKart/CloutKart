@@ -21,13 +21,13 @@
 }
 
 .home-redesign {
-  --home-bg: #0c0b0f;
+  --home-bg: #0c0b10;
   --home-ink: #f4f1ec;
-  --home-body: #d1cbd8;
-  --home-muted: #b8afc2;
-  --home-border: #474050;
-  --home-accent: #c9b0ff;
-  --home-panel: #1b1724;
+  --home-body: #a5a1ae;
+  --home-muted: #a5a1ae;
+  --home-border: #35303f;
+  --home-accent: #c4b5fd;
+  --home-panel: #17141f;
   --home-soft: #211a2b;
   background: var(--home-bg);
   color: var(--home-ink);
@@ -133,7 +133,7 @@
 
 /* The cream sections deliberately keep dark type in both themes, as in the reference. */
 .home-work, .home-pricing { --home-ink: #17141d; --home-body: #4c4658; --home-muted: #5a5466; --home-border: #d8d2d9; --home-accent: #5b21b6; background: #f4f1ec; color: var(--home-ink); }
-.home-section-heading h2, .home-faq h2, .home-contact h2 { font-size: clamp(34px, 4.4vw, 54px); line-height: 1.05; margin: 15px 0; }
+.home-section-heading h2, .home-faq h2, .home-founder-faq h2, .home-contact h2 { font-size: clamp(34px, 4.4vw, 54px); line-height: 1.05; margin: 15px 0; }
 .home-section-heading > p, .home-section-heading > div > p, .home-faq-grid > div > p, .home-contact-grid > div > p { color: var(--home-body); max-width: 28em; font-size: 17px; line-height: 1.6; }
 .home-work-heading, .home-pricing-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px 48px; }
 .home-gallery-controls { display: flex; align-items: center; gap: 9px; }
@@ -149,7 +149,7 @@
 .home-gallery-message { padding-top: 40px; color: #4c4658; }
 
 .home-process { color: var(--home-ink); background: var(--home-bg); padding-block: 0; }
-.home-process-art { position: relative; isolation: isolate; width: 100%; overflow: hidden; border-top: 1px solid #9d9486; border-bottom: 1px solid #9d9486; background: #f2ede3; color: #161412; }
+.home-process-art { position: relative; isolation: isolate; width: 100%; overflow: hidden; overflow: clip; border-top: 1px solid #9d9486; border-bottom: 1px solid #9d9486; background: #f2ede3; color: #161412; }
 
 /* Pure-CSS & HTML broadsheet newspaper wallpaper — 1:1 typographic match to The Cloutkart Daily */
 .ck-paper {
@@ -160,6 +160,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  overflow: clip;
   background: radial-gradient(ellipse at 50% 44%, #f4f1ea 0%, #f1ede4 60%, #e7e0d2 100%);
   color: #141210;
   font-family: 'Lora', Georgia, 'Times New Roman', serif;
@@ -467,11 +468,11 @@
 }
 
 .home-arms { position: absolute; z-index: 2; left: 0; bottom: -2%; width: 100%; aspect-ratio: 3344 / 1882; pointer-events: none; }
-.home-hand-human, .home-hand-robot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1px 1px rgb(35 27 42 / .45)); }
+.home-hand-human, .home-hand-robot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .home-hand-human { clip-path: inset(0 49.37% 0 0); transform: translateX(var(--human-shift, 0%)); will-change: transform, opacity; }
-.home-hand-human--bw { z-index: 1; }
+.home-hand-human--bw { z-index: 1; filter: drop-shadow(0 4px 5px rgb(41 31 19 / .38)) drop-shadow(0 16px 18px rgb(41 31 19 / .2)) drop-shadow(0 32px 30px rgb(41 31 19 / .12)); }
 .home-hand-human--color { z-index: 2; opacity: var(--human-color, 0); }
-.home-hand-robot { z-index: 3; clip-path: inset(0 0 0 50.63%); transform: translateX(var(--robot-shift, 0%)); will-change: transform; }
+.home-hand-robot { z-index: 3; clip-path: inset(0 0 0 50.63%); transform: translateX(var(--robot-shift, 0%)); filter: drop-shadow(0 4px 5px rgb(12 8 22 / .55)) drop-shadow(0 16px 18px rgb(12 8 22 / .36)) drop-shadow(0 32px 32px rgb(86 42 148 / .24)); will-change: transform; }
 
 
 .home-pricing-heading { margin-bottom: 40px; }
@@ -548,13 +549,13 @@
 .home-founder-mail { display: inline-flex; align-items: center; gap: 8px; margin-top: 0; color: var(--home-accent) !important; font-size: 15px; font-weight: 700; }
 .home-faq { background: var(--home-bg); color: var(--home-ink); }
 .home-faq-grid, .home-contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
-.home-faq details { border-bottom: 1px solid var(--home-border); }
-.home-faq details:first-child { border-top: 1px solid var(--home-border); }
-.home-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; list-style: none; padding: 22px 0; cursor: pointer; font-size: 17px; font-weight: 700; }
-.home-faq summary::-webkit-details-marker { display: none; }
-.home-faq summary svg { flex: none; transition: transform .22s ease; }
-.home-faq details[open] summary svg { transform: rotate(45deg); }
-.home-faq details p { padding: 0 30px 22px 0; color: var(--home-body); font-size: 16px; line-height: 1.6; }
+.home-faq details, .home-founder-faq-list details { border-bottom: 1px solid var(--home-border); }
+.home-faq details:first-child, .home-founder-faq-list details:first-child { border-top: 1px solid var(--home-border); }
+.home-faq summary, .home-founder-faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; list-style: none; padding: 22px 0; cursor: pointer; font-size: 17px; font-weight: 700; }
+.home-faq summary::-webkit-details-marker, .home-founder-faq-list summary::-webkit-details-marker { display: none; }
+.home-faq summary svg, .home-founder-faq-list summary svg { flex: none; transition: transform .22s ease; }
+.home-faq details[open] summary svg, .home-founder-faq-list details[open] summary svg { transform: rotate(45deg); }
+.home-faq details p, .home-founder-faq-list details p { padding: 0 30px 22px 0; color: var(--home-body); font-size: 16px; line-height: 1.6; }
 .home-contact { background: #5b21b6; color: #fff; }
 .home-contact .home-eyebrow, .home-contact-grid > div > p { color: #eee5ff; }
 .home-contact h2 em { color: #e2d4ff; }
@@ -637,7 +638,7 @@
   .home-hero-art-label { left: 16px; bottom: 12px; }
   .home-hero-copy h1 { font-size: clamp(45px, 10vw, 66px); }
   .home-hero-copy > p { font-size: 18px; }
-  .home-section-heading h2, .home-faq h2, .home-contact h2 { font-size: clamp(34px, 9vw, 44px); }
+  .home-section-heading h2, .home-faq h2, .home-founder-faq h2, .home-contact h2 { font-size: clamp(34px, 9vw, 44px); }
   .home-work-heading, .home-pricing-heading { align-items: start; flex-direction: column; }
   .home-gallery-controls { align-self: flex-end; }
   .home-work-card { flex-basis: 74%; }
@@ -671,8 +672,8 @@
   .home-price { padding: 18px 0; font-size: 32px; }
   .home-plan-button { min-height: 50px; padding: 12px 14px; font-size: 14px !important; }
   .home-faq-grid, .home-contact-grid { grid-template-columns: 1fr; gap: 32px; }
-  .home-faq summary { padding: 18px 0; font-size: 16px; }
-  .home-faq details p { padding: 0 8px 18px 0; font-size: 15px; }
+  .home-faq summary, .home-founder-faq-list summary { padding: 18px 0; font-size: 16px; }
+  .home-faq details p, .home-founder-faq-list details p { padding: 0 8px 18px 0; font-size: 15px; }
   .home-founder-grid { grid-template-columns: 1fr; gap: 28px; text-align: center; }
   .home-founders-stack { max-width: 380px; margin-inline: auto; width: 100%; gap: 18px; }
   .home-founders-pair { max-width: 380px; margin-inline: auto; width: 100%; gap: 16px; }
@@ -709,7 +710,7 @@
 }
 
 /* The CloutKart Daily: a readable broadsheet with the hands over its newsprint. */
-.ck-paper--edition { aspect-ratio: auto; overflow: hidden; }
+.ck-paper--edition { aspect-ratio: auto; overflow: hidden; overflow: clip; }
 .ck-paper--edition .ck-paper-inner { display: block; padding: clamp(22px, 2.6vw, 44px); }
 .ck-edition-masthead { color: #161412; text-align: center; border-bottom: 3px double #29241f; padding-bottom: 15px; }
 .ck-edition-topline { display: flex; justify-content: space-between; border-top: 1px solid #29241f; border-bottom: 1px solid #29241f; padding: 7px 0; font: 700 11px/1.2 'Lora', Georgia, serif; letter-spacing: .1em; text-transform: uppercase; }
@@ -751,6 +752,7 @@
 
 /* Keep the entire newspaper within the original hand-art frame. */
 .ck-paper--edition { aspect-ratio: 16 / 9; }
+/* Keep the whole newspaper copy on one plane behind the hand artwork. */
 .ck-paper--edition .ck-paper-inner { z-index: 1; display: flex; flex-direction: column; padding: 1.1cqw 2.5cqw 1cqw; min-height: 0; }
 .ck-edition-masthead { position: relative; z-index: 3; flex: none; padding-bottom: .55cqw; }
 .ck-edition-topline { padding: .32cqw 0; font-size: .65cqw; }
@@ -763,9 +765,8 @@
 .ck-edition-article-header h3 { max-width: 45ch; font-size: 2.3cqw !important; line-height: 1.02; }
 .ck-edition-deck { max-width: none; margin: .4cqw auto 0 !important; font-size: 1.05cqw; }
 .ck-edition-byline { margin: .35cqw 0 0 !important; font-size: .67cqw; }
-.ck-edition-story-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #a99d8d transparent; }
+.ck-edition-story-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: auto; touch-action: pan-y; scrollbar-width: thin; scrollbar-gutter: stable; scrollbar-color: #a99d8d transparent; }
 .ck-edition-story-scroll:focus-visible { outline: 2px solid #7540aa; outline-offset: -2px; }
-.ck-edition-story-scroll:focus { background: rgb(242 237 227 / .97); }
 .ck-edition-story { columns: 4; column-gap: 1.5cqw; padding: .65cqw 0; font-size: .88cqw; line-height: 1.3; }
 .ck-edition-story p { margin: 0 0 .55em; }
 .ck-edition-story h4 { margin: .55em 0 .3em !important; font-size: 1.18em; }
@@ -773,7 +774,7 @@
 .ck-edition-story .ck-punchline { color: #15110e; font-size: 1.1em; font-weight: 800; }
 .ck-edition-signoff { position: relative; z-index: 3; flex: none; gap: .12cqw; padding: .38cqw 0; font-size: .9cqw; }
 .ck-paper--edition .ck-paper-footer { position: relative; z-index: 3; flex: none; padding-top: .4cqw; font-size: .65cqw; }
-.ck-paper--edition > .home-arms { position: absolute; left: 0; bottom: -25%; width: 100%; margin: 0; }
+.ck-paper--edition > .home-arms { position: absolute; left: 0; bottom: -18%; width: 100%; margin: 0; }
 @media (max-width: 900px) {
   .ck-paper--edition { aspect-ratio: 1.35; }
   .ck-paper--edition .ck-paper-inner { padding: 10px 14px; }
@@ -789,7 +790,7 @@
   .ck-edition-story { columns: 2; column-gap: 14px; padding: 8px 0; font-size: clamp(10px, 1.45vw, 13px); line-height: 1.32; }
   .ck-edition-signoff { padding: 4px 0; font-size: 9px; }
   .ck-paper--edition .ck-paper-footer { padding-top: 4px; font-size: 7px; }
-  .ck-paper--edition > .home-arms { bottom: -8%; }
+  .ck-paper--edition > .home-arms { bottom: -3%; }
 }
 @media (max-width: 640px) {
   .ck-paper--edition { aspect-ratio: 1.2; }
@@ -800,4 +801,64 @@
   .ck-edition-article-header h3 { font-size: clamp(13px, 3.5vw, 20px) !important; }
   .ck-edition-deck { font-size: 8px; }
   .ck-edition-story { font-size: 10px; }
+}
+
+/* Co-founders and contact share one full-width closing section. */
+.home-founder-contact { padding: clamp(44px, 5.4vw, 88px) 0; background: var(--home-bg); color: var(--home-ink); }
+.home-founder-contact-grid {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-inline: clamp(24px, 5vw, 96px);
+  display: grid;
+  grid-template-columns: minmax(310px, 1.15fr) minmax(220px, .72fr) minmax(390px, 1.2fr);
+  align-items: center;
+  gap: clamp(24px, 3.2vw, 58px);
+}
+.home-founder-contact .home-founders-pair { gap: clamp(12px, 1.8vw, 28px); }
+.home-founder-contact .home-founder-photo { max-width: min(100%, 220px); }
+.home-founder-contact .home-founder-copy h2 { font-size: clamp(32px, 3vw, 48px); }
+.home-founder-contact .home-founder-copy > p { max-width: 23em; }
+.home-founder-contact .home-founder-mails { gap: 8px; }
+.home-contact-column { min-width: 0; padding: clamp(18px, 2vw, 30px); border: 1px solid var(--home-border); border-radius: 18px; background: var(--home-panel); }
+.home-contact-column .home-contact-intro { margin-bottom: 19px; }
+.home-contact-column .home-contact-intro h2 { margin: 8px 0; font-size: clamp(30px, 2.5vw, 42px); line-height: 1.04; }
+.home-contact-column .home-contact-intro > p { max-width: 38ch; color: var(--home-body); font-size: 15px; line-height: 1.5; }
+.home-contact-column .home-email { margin-top: 12px; color: var(--home-accent) !important; font-size: 13px; }
+.home-contact-column .home-form { padding: clamp(17px, 1.6vw, 24px); border-radius: 12px; }
+.home-contact-column .home-form-title { margin-bottom: 15px; }
+.home-contact-column .home-form-title h3 { font-size: 21px; }
+.home-contact-column .home-form-grid { gap: 12px; }
+.home-contact-column .home-form label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.home-contact-column .home-form label > input,
+.home-contact-column .home-form label > textarea { flex: 0 0 100%; }
+.home-contact-column .home-form input,
+.home-contact-column .home-form textarea { padding: 10px 11px; font-size: 14px; }
+.home-contact-column .home-form textarea { min-height: 86px; }
+.home-contact-column .home-form .home-button { min-height: 45px; margin-top: 14px; }
+.home-founder-faq { grid-column: 1 / -1; grid-template-columns: minmax(210px, .7fr) minmax(0, 1.3fr); gap: clamp(24px, 5vw, 80px); padding-top: clamp(22px, 3vw, 42px); border-top: 1px solid var(--home-border); }
+.home-founder-faq > div:first-child > p { max-width: 28em; color: var(--home-body); font-size: 17px; line-height: 1.6; }
+@media (max-width: 1180px) {
+  .home-founder-contact-grid { grid-template-columns: minmax(300px, 1fr) minmax(230px, .8fr); align-items: start; }
+  .home-contact-column { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(220px, .75fr) minmax(400px, 1.25fr); align-items: start; gap: clamp(18px, 3vw, 42px); }
+}
+@media (max-width: 760px) {
+  .home-founder-contact-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .home-founder-faq { grid-template-columns: minmax(0, 1fr); }
+  .home-contact-column { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
+  .home-founder-contact .home-founders-pair { max-width: 490px; }
+  .home-founder-contact .home-founder-photo { max-width: 190px; }
+}
+@media (max-width: 640px) {
+  .home-founder-contact { padding-block: 48px; }
+  .home-founder-contact-grid { padding-inline: 18px; gap: 24px; }
+  .home-founder-contact .home-founders-stack { max-width: none; }
+  .home-founder-contact .home-founders-pair { gap: 14px; }
+  .home-founder-contact .home-founder-photo { max-width: 160px; }
+  .home-founder-contact .home-founder-copy { text-align: left; align-items: flex-start; }
+  .home-founder-contact .home-founder-copy > p { max-width: 38ch; }
+  .home-founder-contact .home-founder-mails { align-items: flex-start; }
+  .home-contact-column { padding: 15px; }
+  .home-contact-column .home-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .home-contact-column .home-form-wide { grid-column: auto; }
 }
