@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Film, Image as ImageIcon, Layers, Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
+import { siteMediaUrl } from '../lib/media';
 import './HeroGraph.css';
 
 type MediaMode = 'all' | 'pics' | 'videos';
@@ -97,30 +98,30 @@ const ALL_NODES: GraphNode[] = [
   { id: 'motion', label: '#motion', kind: 'style', radius: 26, width: 78, height: 28, seedX: 0.80, seedY: 0.61 },
 
   // Top row — Crochet, Products, Streetwear & Video
-  { id: 'flowers', label: 'Bloom Crochet', kind: 'ad', cluster: 'crochet', src: '/Flowers.png', alt: 'Crochet flower product ad', radius: 66, width: 96, height: 128, seedX: 0.33, seedY: 0.14 },
-  { id: 'luffy', label: 'Straw Hat Keychain', kind: 'ad', cluster: 'crochet', src: '/Luffy.png', alt: 'Straw hat crochet keychain ad', radius: 64, width: 92, height: 130, seedX: 0.43, seedY: 0.13 },
+  { id: 'flowers', label: 'Bloom Crochet', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/Flowers.png'), alt: 'Crochet flower product ad', radius: 66, width: 96, height: 128, seedX: 0.33, seedY: 0.14 },
+  { id: 'luffy', label: 'Straw Hat Keychain', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/Luffy.png'), alt: 'Straw hat crochet keychain ad', radius: 64, width: 92, height: 130, seedX: 0.43, seedY: 0.13 },
   { id: 'backpack', label: 'Unpack The Adventure', kind: 'ad', cluster: 'products', src: `${SB}/images/e2c3dc6f-c11d-42f5-acbd-fe3ac62bf75d/1779955494894-0.png`, alt: 'Canvas travel backpack flatlay ad', radius: 62, width: 108, height: 108, seedX: 0.53, seedY: 0.12 },
   { id: 'cloak', label: 'Cloak Graphic Tee', kind: 'ad', cluster: 'streetwear', src: `${SB}/sections/1780407676856.png`, alt: 'Cloak anime streetwear tee ad', radius: 62, width: 108, height: 108, seedX: 0.76, seedY: 0.13 },
-  { id: 'elevator', label: 'Steel Mirror Fit', kind: 'ad', cluster: 'streetwear', src: '/adsamples/elevator-mirror.jpeg', alt: 'Streetwear elevator editorial', radius: 62, width: 96, height: 120, seedX: 0.86, seedY: 0.14 },
-  { id: 'rooftop', label: 'Rooftop Denim', kind: 'ad', cluster: 'streetwear', src: '/adsamples/rooftop-denim.jpeg', alt: 'Blue-hour rooftop denim campaign', radius: 64, width: 98, height: 122, seedX: 0.94, seedY: 0.18 },
+  { id: 'elevator', label: 'Steel Mirror Fit', kind: 'ad', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/elevator-mirror.jpeg'), alt: 'Streetwear elevator editorial', radius: 62, width: 96, height: 120, seedX: 0.86, seedY: 0.14 },
+  { id: 'rooftop', label: 'Rooftop Denim', kind: 'ad', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/rooftop-denim.jpeg'), alt: 'Blue-hour rooftop denim campaign', radius: 64, width: 98, height: 122, seedX: 0.94, seedY: 0.18 },
 
   // Middle flanks around the centered favicon
-  { id: 'fishes', label: 'Ocean Charms', kind: 'ad', cluster: 'crochet', src: '/Fishes.png', alt: 'Crochet fish bag charm ad', radius: 60, width: 106, height: 106, seedX: 0.34, seedY: 0.44 },
+  { id: 'fishes', label: 'Ocean Charms', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/Fishes.png'), alt: 'Crochet fish bag charm ad', radius: 60, width: 106, height: 106, seedX: 0.34, seedY: 0.44 },
   { id: 'vid-boom', label: 'BOOM Energy Reel', kind: 'video', cluster: 'products', src: `${SB}/sections/video-349c0177-8763-44aa-b45c-0696e4e40e20-1786280981762.mp4`, poster: `${SB}/sections/1786280969687.png`, alt: 'BOOM cotton candy energy drink video ad', radius: 108, width: 138, height: 242, seedX: 0.62, seedY: 0.44 },
   { id: 'vid-otakawa', label: 'Otakawa Fragrances', kind: 'video', cluster: 'streetwear', src: `${SB}/sections/video-2e7a4df5-6bec-4c11-9f12-879d2e9d8abe-1786851132582.mp4`, alt: 'Otakawa Fragrances cinematic video ad', radius: 108, width: 176, height: 176, seedX: 0.81, seedY: 0.41 },
-  { id: 'vid-campfire-fit', label: 'Campfire Outerwear', kind: 'video', cluster: 'streetwear', src: '/adsamples/newsamp-motion-01.mp4', alt: 'Outdoor activewear video beside a campfire', radius: 118, width: 148, height: 264, seedX: 0.20, seedY: 0.38 },
-  { id: 'vid-gymwear-fit', label: 'Gymwear Fit Check', kind: 'video', cluster: 'streetwear', src: '/adsamples/newsamp-motion-02.mp4', alt: 'Gymwear fit check video in a training studio', radius: 118, width: 148, height: 264, seedX: 0.85, seedY: 0.28 },
-  { id: 'crosswalk', label: 'Crosswalk Stride', kind: 'ad', cluster: 'streetwear', src: '/adsamples/crosswalk-stride.jpeg', alt: 'City crosswalk denim campaign', radius: 64, width: 98, height: 122, seedX: 0.95, seedY: 0.48 },
+  { id: 'vid-campfire-fit', label: 'Campfire Outerwear', kind: 'video', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/newsamp-motion-01.mp4'), alt: 'Outdoor activewear video beside a campfire', radius: 118, width: 148, height: 264, seedX: 0.20, seedY: 0.38 },
+  { id: 'vid-gymwear-fit', label: 'Gymwear Fit Check', kind: 'video', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/newsamp-motion-02.mp4'), alt: 'Gymwear fit check video in a training studio', radius: 118, width: 148, height: 264, seedX: 0.85, seedY: 0.28 },
+  { id: 'crosswalk', label: 'Crosswalk Stride', kind: 'ad', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/crosswalk-stride.jpeg'), alt: 'City crosswalk denim campaign', radius: 64, width: 98, height: 122, seedX: 0.95, seedY: 0.48 },
 
   // Lower band — Crochet, Products, Skincare Video, Streetwear Reel & Denim
-  { id: 'patrick', label: 'Studio Plush', kind: 'ad', cluster: 'crochet', src: '/patrick.png', alt: 'Crochet plush studio ad', radius: 62, width: 94, height: 125, seedX: 0.33, seedY: 0.77 },
-  { id: 'teddy', label: 'Mr Bean’s Teddy', kind: 'ad', cluster: 'crochet', src: '/teddy.png', alt: 'Handmade crochet teddy ad', radius: 60, width: 96, height: 120, seedX: 0.41, seedY: 0.79 },
+  { id: 'patrick', label: 'Studio Plush', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/patrick.png'), alt: 'Crochet plush studio ad', radius: 62, width: 94, height: 125, seedX: 0.33, seedY: 0.77 },
+  { id: 'teddy', label: 'Mr Bean’s Teddy', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/teddy.png'), alt: 'Handmade crochet teddy ad', radius: 60, width: 96, height: 120, seedX: 0.41, seedY: 0.79 },
   { id: 'boom', label: 'BOOM Static', kind: 'ad', cluster: 'products', src: `${SB}/sections/1786280969687.png`, alt: 'BOOM cotton candy energy drink static ad', radius: 64, width: 84, height: 148, seedX: 0.49, seedY: 0.79 },
-  { id: 'creatine', label: 'Sparkling Creatine', kind: 'ad', cluster: 'products', src: '/adsamples/sparkling-creatine.jpeg', alt: 'Sparkling berry creatine splash ad', radius: 64, width: 82, height: 148, seedX: 0.56, seedY: 0.79 },
+  { id: 'creatine', label: 'Sparkling Creatine', kind: 'ad', cluster: 'products', src: siteMediaUrl('public/adsamples/sparkling-creatine.jpeg'), alt: 'Sparkling berry creatine splash ad', radius: 64, width: 82, height: 148, seedX: 0.56, seedY: 0.79 },
   { id: 'vid-sleakco', label: 'SleakCo Skincare', kind: 'video', cluster: 'products', src: `${SB}/sections/video-0be94310-f109-44ac-a90a-ff02f5f8afc8-1786775058214.mp4`, alt: 'SleakCo Skincare UGC video ad', radius: 106, width: 154, height: 206, seedX: 0.66, seedY: 0.76 },
-  { id: 'concrete', label: 'Concrete Wash', kind: 'ad', cluster: 'streetwear', src: '/adsamples/concrete-denim.jpeg', alt: 'Minimalist concrete wall denim flatlay', radius: 60, width: 94, height: 118, seedX: 0.82, seedY: 0.77 },
-  { id: 'vid-reel', label: 'Streetwear Reel', kind: 'video', cluster: 'streetwear', src: encodeURI('/WhatsApp Video 2026-12-27 at 13.26.53.mp4'), alt: 'Featured streetwear video reel', radius: 108, width: 146, height: 222, seedX: 0.90, seedY: 0.75 },
-  { id: 'vid-boots-lifestyle', label: 'Boots by the Ride', kind: 'video', cluster: 'streetwear', src: '/adsamples/newsamp-motion-03.mp4', alt: 'Leather boots beside a car in a streetwear video', radius: 118, width: 148, height: 264, seedX: 0.95, seedY: 0.61 },
+  { id: 'concrete', label: 'Concrete Wash', kind: 'ad', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/concrete-denim.jpeg'), alt: 'Minimalist concrete wall denim flatlay', radius: 60, width: 94, height: 118, seedX: 0.82, seedY: 0.77 },
+  { id: 'vid-reel', label: 'Streetwear Reel', kind: 'video', cluster: 'streetwear', src: siteMediaUrl('public/WhatsApp Video 2026-12-27 at 13.26.53.mp4'), alt: 'Featured streetwear video reel', radius: 108, width: 146, height: 222, seedX: 0.90, seedY: 0.75 },
+  { id: 'vid-boots-lifestyle', label: 'Boots by the Ride', kind: 'video', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/newsamp-motion-03.mp4'), alt: 'Leather boots beside a car in a streetwear video', radius: 118, width: 148, height: 264, seedX: 0.95, seedY: 0.61 },
   { id: 'cargo', label: 'Cargo Denim Studio', kind: 'ad', cluster: 'streetwear', src: `${SB}/sections/1779962448058.png`, alt: 'Wide-leg blue cargo denim studio shoot', radius: 62, width: 104, height: 104, seedX: 0.96, seedY: 0.75 },
 ];
 
@@ -1237,7 +1238,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
                   }}
                 >
                   {node.kind === 'core' ? (
-                    <img className="hero-graph-core-logo" src="/cloutkart-favicon.png?v=5" alt="CloutKart" draggable={false} />
+                    <img className="hero-graph-core-logo" src={siteMediaUrl('public/cloutkart-favicon.png')} alt="CloutKart" draggable={false} />
                   ) : node.kind === 'ad' && node.src ? (
                     <>
                       <img

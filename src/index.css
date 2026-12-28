@@ -3,7 +3,7 @@
 /* NCL Gasdrifo — elegant high-contrast display serif (Enxyclo Studio), hero only. */
 @font-face {
   font-family: 'NCL Gasdrifo';
-  src: url('/fonts/NCLGasdrifo.woff2') format('woff2');
+  src: url('https://kgbsnsahrtsecqmevsfy.supabase.co/storage/v1/object/public/site-media/public/fonts/NCLGasdrifo.woff2') format('woff2');
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { siteMediaUrl } from '../lib/media';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   LayoutDashboard, Image, CreditCard, Settings, LogOut, ArrowRight,
@@ -137,7 +138,7 @@ function RazorpayButton({ amountPaise, userEmail, userName, userId }: RazorpayBu
         order_id: orderData.order_id,
         name: 'CloutKart',
         description: 'Clout Club Subscription',
-        image: '/logo.png?v=5',
+        image: siteMediaUrl('public/logo.png'),
         prefill: { name: userName, email: userEmail },
         theme: { color: 'var(--accent)' },
         handler: async (response: { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string }) => {
@@ -1132,7 +1133,7 @@ export default function Dashboard() {
       {/* Sidebar */}
       <aside className="app-rail hidden md:flex flex-col w-60 flex-shrink-0">
         <div className="app-rail-brand px-5 pt-6 pb-4">
-          <Link to="/"><img src="/logo.png?v=5" alt="CloutKart" className="h-8 w-auto object-contain opacity-80" /></Link>
+          <Link to="/"><img src={siteMediaUrl('public/logo.png')} alt="CloutKart" className="h-8 w-auto object-contain opacity-80" /></Link>
           {isCloutClub && (
             <div className="mt-3">
               <span className="premium-seal"><Sparkles size={10} /> Clout Club</span>

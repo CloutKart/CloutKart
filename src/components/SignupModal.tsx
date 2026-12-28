@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X, ArrowRight, Eye, EyeOff, Loader, AlertCircle } from 'lucide-react';
+import { siteMediaUrl } from '../lib/media';
 import { supabase } from '../lib/supabase';
 import { isAdminUser } from '../lib/auth';
 import { useNavigate } from 'react-router-dom';
@@ -86,7 +87,7 @@ export default function SignupModal({ open, onClose, defaultMode = 'signup' }: P
         </button>
 
         <div className="mb-7">
-          <img src="/logo.png?v=5" alt="CloutKart" className="h-8 w-auto object-contain mb-5" />
+          <img src={siteMediaUrl('public/logo.png')} alt="CloutKart" className="h-8 w-auto object-contain mb-5" />
           <h2 className="font-heading font-bold text-2xl mb-1" style={{ color: 'var(--ink)' }}>
             {mode === 'signup' ? 'Get Started Free' : 'Welcome Back'}
           </h2>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { siteMediaUrl } from '../lib/media';
 import { ArrowRight, Eye, EyeOff, Loader, AlertCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useNavigate, Link } from 'react-router-dom';
@@ -42,7 +43,7 @@ export default function Signup() {
         <div className="glass-card rounded-3xl p-8 sm:p-10" style={{ background: 'var(--bg-elev)' }}>
           <div className="mb-8">
             <Link to="/">
-              <img src="/logo.png?v=5" alt="CloutKart" className="h-9 w-auto object-contain mb-6 opacity-80" />
+              <img src={siteMediaUrl('public/logo.png')} alt="CloutKart" className="h-9 w-auto object-contain mb-6 opacity-80" />
             </Link>
             <h2 className="font-heading font-bold text-3xl gradient-text mb-1">Get Started Free</h2>
             <p className="text-ink-muted text-sm">Your first creative is free. No credit card required.</p>

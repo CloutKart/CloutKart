@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { siteMediaUrl } from '../lib/media';
 
 export default function LoadingScreen() {
   const [visible, setVisible] = useState(true);
@@ -29,7 +30,7 @@ export default function LoadingScreen() {
     >
       <div className="relative z-10 flex flex-col items-center gap-8">
         <img
-          src="/logo.png?v=5"
+          src={siteMediaUrl('public/logo.png')}
           alt="CloutKart"
           className="h-16 w-auto object-contain opacity-90"
         />

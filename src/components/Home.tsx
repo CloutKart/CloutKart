@@ -2,11 +2,13 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Calendar, Check, Mail, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { siteMediaUrl } from '../lib/media';
 import { supabase } from '../lib/supabase';
-import handsArtwork from '../../ref.png';
-import handsUncoloredArtwork from '../../ref-uncolored.png';
 import HeroGraph from './HeroGraph';
 import './Home.css';
+
+const handsArtwork = siteMediaUrl('source/ref.png');
+const handsUncoloredArtwork = siteMediaUrl('source/ref-uncolored.png');
 
 type Plan = { name: string; price: string; period: string; description: string; features: string[]; featured?: boolean };
 
@@ -376,7 +378,7 @@ export default function Home() {
   return <div className="home-redesign">
     <header className="home-header">
       <div className="home-container home-header-inner">
-        <a href="#top" className="home-brand" aria-label="CloutKart home"><img className="home-brand-icon" src="/cloutkart-favicon.png?v=5" alt="" /><span>CloutKart</span></a>
+        <a href="#top" className="home-brand" aria-label="CloutKart home"><img className="home-brand-icon" src={siteMediaUrl('public/cloutkart-favicon.png')} alt="" /><span>CloutKart</span></a>
         <nav className="home-nav" aria-label="Main navigation"><a href="#process">How it works</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a></nav>
         <div className="home-header-actions">
           {isLoggedIn ? <Link className="home-account" to={isAdmin ? '/admin' : '/dashboard'}>Dashboard</Link> : <Link className="home-account" to="/login">Log in</Link>}
@@ -403,11 +405,11 @@ export default function Home() {
         <div className="home-founders-stack">
           <div className="home-founders-pair">
             <figure className="home-founder-card">
-              <div className="home-founder-photo home-founder-photo--rounak"><img src="/rounak-srivastava.png" alt="Rounak Srivastava, co-founder of CloutKart" loading="lazy" /></div>
+              <div className="home-founder-photo home-founder-photo--rounak"><img src={siteMediaUrl('public/rounak-srivastava.png')} alt="Rounak Srivastava, co-founder of CloutKart" loading="lazy" /></div>
               <figcaption className="home-founder-name"><strong>Rounak Srivastava</strong><span>Co-founder, CloutKart</span></figcaption>
             </figure>
             <figure className="home-founder-card">
-              <div className="home-founder-photo home-founder-photo--shivam"><img src="/shivam-bailwal.jpg?v=2" alt="Shivam Bailwal, co-founder of CloutKart" loading="lazy" /></div>
+              <div className="home-founder-photo home-founder-photo--shivam"><img src={siteMediaUrl('public/shivam-bailwal.jpg')} alt="Shivam Bailwal, co-founder of CloutKart" loading="lazy" /></div>
               <figcaption className="home-founder-name"><strong>Shivam Bailwal</strong><span>Co-founder, CloutKart</span></figcaption>
             </figure>
           </div>
@@ -464,6 +466,6 @@ export default function Home() {
         </div>
       </div></section>
     </main>
-    <footer className="home-footer"><div className="home-container home-footer-inner"><a href="#top" className="home-brand"><img className="home-brand-icon" src="/cloutkart-favicon.png?v=5" alt="" /><span>CloutKart</span></a><p>CREATION, REIMAGINED. <span>✳</span></p><div>© {new Date().getFullYear()} CloutKart <Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div></div></footer>
+    <footer className="home-footer"><div className="home-container home-footer-inner"><a href="#top" className="home-brand"><img className="home-brand-icon" src={siteMediaUrl('public/cloutkart-favicon.png')} alt="" /><span>CloutKart</span></a><p>CREATION, REIMAGINED. <span>✳</span></p><div>© {new Date().getFullYear()} CloutKart <Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div></div></footer>
   </div>;
 }

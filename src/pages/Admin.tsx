@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, memo, useCallback } from 'react';
+import { siteMediaUrl } from '../lib/media';
 import { createPortal } from 'react-dom';
 import { useNavigate, Link } from 'react-router-dom';
 import {
@@ -1957,7 +1958,7 @@ export default function Admin() {
       {/* Sidebar */}
       <aside className="app-rail hidden md:flex flex-col w-60 flex-shrink-0">
         <div className="app-rail-brand px-5 pt-6 pb-4">
-          <Link to="/"><img src="/logo.png?v=5" alt="CloutKart" className="h-8 w-auto object-contain opacity-80" /></Link>
+          <Link to="/"><img src={siteMediaUrl('public/logo.png')} alt="CloutKart" className="h-8 w-auto object-contain opacity-80" /></Link>
           <div className="mt-3">
             <span className="premium-seal"><Star size={9} fill="currentColor" /> Founder</span>
           </div>

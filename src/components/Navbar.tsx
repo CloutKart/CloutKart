@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Menu, X, ArrowRight, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { siteMediaUrl } from '../lib/media';
 import { useNavigate } from 'react-router-dom';
 
 interface Props {
@@ -108,7 +109,7 @@ export default function Navbar({ onSignupOpen }: Props) {
           <div className="pl-3 sm:pl-4 lg:pl-6 pr-3 sm:pr-4 md:pr-0">
             <div className={`flex items-center justify-between transition-[height] duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${scrolled ? 'h-[52px]' : 'h-[60px]'}`}>
             <a href="/" className="flex items-center gap-3 group flex-shrink-0">
-              <img src="/logo.png?v=5" alt="CloutKart" className="h-8 sm:h-10 w-auto object-contain" />
+              <img src={siteMediaUrl('public/logo.png')} alt="CloutKart" className="h-8 sm:h-10 w-auto object-contain" />
             </a>
 
             <div className="hidden md:flex items-center gap-6 lg:gap-8">

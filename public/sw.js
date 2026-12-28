@@ -1,4 +1,4 @@
-const APP_ICON = '/app-icon-512.webp?v=5';
+const APP_ICON = 'https://kgbsnsahrtsecqmevsfy.supabase.co/storage/v1/object/public/site-media/public/app-icon-512.webp';
 
 self.addEventListener('push', (event) => {
   if (!event.data) return;

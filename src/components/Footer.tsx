@@ -1,4 +1,5 @@
 import { Instagram, Twitter, Linkedin, Youtube, Mail, ArrowUpRight } from 'lucide-react';
+import { siteMediaUrl } from '../lib/media';
 
 export default function Footer() {
   const links = {
@@ -44,7 +45,7 @@ export default function Footer() {
           {/* Brand col */}
           <div className="sm:col-span-2 lg:col-span-2">
             <img
-              src="/logo.png?v=5"
+              src={siteMediaUrl('public/logo.png')}
               alt="CloutKart"
               className="h-10 sm:h-12 w-auto object-contain mb-4 sm:mb-5 opacity-80"
             />
