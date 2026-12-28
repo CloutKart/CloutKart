@@ -73,31 +73,37 @@ function ProcessArt() {
   const artRef = useRef<HTMLDivElement>(null);
   const [typedChars, setTypedChars] = useState(0);
   const [inView, setInView] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
     const art = artRef.current;
     if (!art) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (motion.matches) {
-      setTypedChars(PAPER_TOTAL_CHARS);
-      return;
-    }
-
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setInView(true);
-          observer.disconnect();
-        }
+        setInView(entries.some((entry) => entry.isIntersecting));
       },
-      { threshold: 0.25 },
+      { threshold: 0.05 },
     );
+    const syncMotion = () => {
+      setReducedMotion(motion.matches);
+      if (motion.matches) {
+        setTypedChars(PAPER_TOTAL_CHARS);
+        setDeleting(false);
+      }
+    };
+    syncMotion();
+    motion.addEventListener('change', syncMotion);
     observer.observe(art);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener('change', syncMotion);
+    };
   }, []);
 
   useEffect(() => {
-    if (!inView || typedChars >= PAPER_TOTAL_CHARS) return;
+    if (!inView) return;
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (motion.matches) {
@@ -105,15 +111,24 @@ function ProcessArt() {
       return;
     }
 
+    if (!deleting && typedChars === PAPER_TOTAL_CHARS) {
+      const timer = window.setTimeout(() => setDeleting(true), 1800);
+      return () => window.clearTimeout(timer);
+    }
+    if (deleting && typedChars === 0) {
+      const timer = window.setTimeout(() => setDeleting(false), 400);
+      return () => window.clearTimeout(timer);
+    }
+
     // Pause slightly longer right after a period so each word lands with punch.
     const wordBreaks = [PAPER_WORDS[0].length, PAPER_WORDS[0].length + PAPER_WORDS[1].length];
-    const delay = wordBreaks.includes(typedChars) ? 320 : 105;
+    const delay = deleting ? 45 : wordBreaks.includes(typedChars) ? 320 : 105;
 
     const timer = window.setTimeout(() => {
-      setTypedChars((prev) => Math.min(PAPER_TOTAL_CHARS, prev + 1));
+      setTypedChars((prev) => deleting ? Math.max(0, prev - 1) : Math.min(PAPER_TOTAL_CHARS, prev + 1));
     }, delay);
     return () => window.clearTimeout(timer);
-  }, [inView, typedChars]);
+  }, [inView, typedChars, deleting, reducedMotion]);
 
   const typedLines = (() => {
     let remaining = typedChars;
@@ -174,116 +189,62 @@ function ProcessArt() {
 
   return (
     <div ref={artRef} className="home-process-art">
-      <div className="ck-paper">
+      <div className="ck-paper ck-paper--edition">
         <div className="ck-paper-grain" aria-hidden="true" />
         <div className="ck-paper-inner">
-          <div className="ck-masthead" aria-hidden="true">
-            <span>THE CLOUTKART DAILY</span>
-            <span>TECH &times; CREATIVITY &times; PRODUCT</span>
-            <span>VOL. 02, NO. 17</span>
-          </div>
+          <header className="ck-edition-masthead">
+            <div className="ck-edition-topline"><span>Vol. 02, No. 17</span><span>Satirical Edition</span></div>
+            <p className="ck-edition-name">The CloutKart Daily</p>
+            <p className="ck-edition-motto">Independent Journalism. Generational Aura. Questionable Sources.</p>
+          </header>
 
-          <div className="ck-paper-grid">
-            <div className="ck-paper-lead">
-              <h2 className="ck-paper-headline" aria-label="Brief. Make. Repeat.">
-                {PAPER_WORDS.map((word, idx) => (
-                  <span key={word} className="ck-paper-line" aria-hidden="true">
-                    <span className="ck-paper-ghost">{word}</span>
-                    <span className="ck-paper-typed">
-                      {typedLines[idx]}
-                      {activeLineIndex === idx && (
-                        <span
-                          className={`ck-paper-caret${typedChars >= PAPER_TOTAL_CHARS ? ' is-done' : ''}`}
-                          aria-hidden="true"
-                        />
-                      )}
-                    </span>
-                  </span>
-                ))}
-              </h2>
-              <p className="ck-paper-deck">
-                A simple, effective loop to turn ideas into better products &mdash; faster.
-              </p>
+          <h2 className="ck-paper-headline" aria-label="Brief. Make. Repeat.">
+            {PAPER_WORDS.map((word, idx) => (
+              <span key={word} className="ck-paper-line" aria-hidden="true">
+                <span className="ck-paper-ghost">{word}</span>
+                <span className="ck-paper-typed">
+                  {typedLines[idx]}
+                  {activeLineIndex === idx && <span className="ck-paper-caret" aria-hidden="true" />}
+                </span>
+              </span>
+            ))}
+          </h2>
+
+          <article className="ck-edition-article">
+            <header className="ck-edition-article-header">
+              <p className="ck-edition-kicker">Breaking news <span>&#10035;</span> The creative desk</p>
+              <h3>Local business owner blows his shit smooth off after receiving CloutKart creatives</h3>
+              <p className="ck-edition-deck">Experts confirm unprecedented levels of sauce; competing agencies reportedly in shambles.</p>
+              <p className="ck-edition-byline">By The Department of Certified Yapping <span> | </span> Satirical Edition</p>
+            </header>
+
+            <div className="ck-edition-story-scroll" role="region" tabIndex={0} aria-label="CloutKart Daily article, scroll to read" onTouchStart={(event) => event.currentTarget.focus({ preventScroll: true })}>
+            <div className="ck-edition-story">
+              <p>In an absolutely diabolical turn of events, a local business owner reportedly blew his shit smooth off after opening a folder containing his brand's latest creatives produced by CloutKart.</p>
+              <p>What began as a routine creative delivery quickly escalated into a <strong className="ck-punchline">generational crashout.</strong> The client, who initially requested something &ldquo;clean and professional,&rdquo; was left physically incapable of comprehending the sheer levels of sauce contained within the campaign.</p>
+              <p><strong className="ck-punchline">&ldquo;Bro, what the actual fuck,&rdquo;</strong> the client allegedly stated, before staring at his screen in complete silence.</p>
+              <p>Sources close to the situation confirmed that the creatives were, in fact, <strong className="ck-punchline">disgustingly hard.</strong> The composition was immaculate, the lighting was criminally good, and the creative direction possessed enough aura to permanently alter the client's frontal lobe.</p>
+
+              <h4>They did not cook. They established a Michelin-starred restaurant.</h4>
+              <p>Industry experts have struggled to explain how CloutKart consistently produces visuals with such astronomical levels of motion. Preliminary investigations suggest that the agency may simply be <strong className="ck-punchline">built different.</strong></p>
+              <p>While other agencies were busy making Canva templates and calling it creative direction, CloutKart was reportedly locked in, producing <strong className="ck-punchline">absolute cinema.</strong></p>
+              <p>The client's previous advertisements have since been classified as historical artifacts from the pre-aura era. Several were last seen collecting dust in a Google Drive folder titled <strong className="ck-punchline">&ldquo;FINAL_final_v7_ACTUAL_FINAL.&rdquo;</strong></p>
+
+              <h4>Local competitors found coping</h4>
+              <p>Following the incident, competing creative agencies reportedly entered an unprecedented state of cope. Several attempted to recreate the campaign but were unable to locate the sauce.</p>
+              <p>One anonymous industry professional described the situation as <strong className="ck-punchline">&ldquo;an industrial-scale aura deficit.&rdquo;</strong></p>
+              <p>Meanwhile, CloutKart continues to operate without remorse, casually dropping generational bangers across product photography, fashion campaigns, motion graphics and advertising creatives.</p>
+              <p>Authorities have advised businesses to exercise extreme caution before opening files delivered by CloutKart, as prolonged exposure may result in elevated standards, uncontrollable glazing and the sudden realization that their previous creatives were, respectfully, mid.</p>
+              <p>The client has since recovered but remains <strong className="ck-punchline">permanently locked in.</strong></p>
+              <p>When approached for comment, CloutKart responded:</p>
+              <blockquote>&ldquo;We do this on a random Tuesday.&rdquo;</blockquote>
             </div>
-
-            <div className="ck-paper-body">
-              <div className="ck-paper-intro">
-                <h3>The Three-Step Product Workflow</h3>
-                <p>
-                  From idea to iteration, this human&ndash;AI workflow keeps teams aligned,
-                  creative, and continuously improving.
-                </p>
-              </div>
-
-              <div className="ck-paper-steps">
-                <article className="ck-paper-step">
-                  <div className="ck-paper-step-head">
-                    <span className="ck-paper-num">01</span>
-                    <span className="ck-paper-tag">The Brief</span>
-                  </div>
-                  <h4>Send your product.</h4>
-                  <p>
-                    Share your product photos and the store link. We get to know your brand
-                    and bring your ideas to approve.
-                  </p>
-                </article>
-                <article className="ck-paper-step">
-                  <div className="ck-paper-step-head">
-                    <span className="ck-paper-num">02</span>
-                    <span className="ck-paper-tag">The Creative</span>
-                  </div>
-                  <h4>We make the work.</h4>
-                  <p>
-                    AI helps us move faster. A person checks the creative and your product
-                    details before your final sign-off.
-                  </p>
-                </article>
-                <article className="ck-paper-step">
-                  <div className="ck-paper-step-head">
-                    <span className="ck-paper-num">03</span>
-                    <span className="ck-paper-tag">The Next Move</span>
-                  </div>
-                  <h4>Run, learn, repeat.</h4>
-                  <p>
-                    Your team runs the ads. Share what works and we can build the next round
-                    around your learnings.
-                  </p>
-                </article>
-              </div>
-
-              <blockquote className="ck-paper-quote">
-                <span>A continuous cycle of briefing, creating, and</span>
-                <span>learning &mdash; to build stronger products and</span>
-                <span>smarter campaigns.</span>
-              </blockquote>
-
-              <div className="ck-paper-bottom">
-                <section className="ck-paper-col">
-                  <h3>Why It Works</h3>
-                  <ul>
-                    <li>Clear input, aligned output.</li>
-                    <li>Combines AI speed with human judgment.</li>
-                    <li>Turns results into better iterations.</li>
-                  </ul>
-                </section>
-                <section className="ck-paper-col">
-                  <h3>The Big Picture</h3>
-                  <p>
-                    It&rsquo;s not just a process &mdash; it&rsquo;s a repeatable system. Each
-                    cycle brings clearer ideas, stronger creatives and better results, helping
-                    your product grow with every iteration.
-                  </p>
-                </section>
-              </div>
             </div>
-          </div>
+            <footer className="ck-edition-signoff"><strong>CloutKart &mdash; Creation, Reimagined.</strong><em>No crumbs left. No allegations beaten. Just generational creative motion.</em></footer>
+          </article>
 
-          <div className="ck-paper-footer" aria-hidden="true">
-            <span>The Best of Both Worlds</span>
-            <span>CloutKart / 002</span>
-          </div>
+          <div className="ck-paper-footer"><span>The Best of Both Worlds</span><span>CloutKart / 002</span></div>
         </div>
-
         <div className="home-arms" aria-hidden="true">
           <img className="home-hand-human home-hand-human--bw" src={handsUncoloredArtwork} alt="" />
           <img className="home-hand-human home-hand-human--color" src={handsArtwork} alt="" />

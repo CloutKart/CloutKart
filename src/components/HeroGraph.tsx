@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Film, Image as ImageIcon, Layers, RotateCcw, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Film, Image as ImageIcon, Layers, Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
 import './HeroGraph.css';
 
 type MediaMode = 'all' | 'pics' | 'videos';
@@ -188,6 +188,9 @@ const CLUSTER_FILTERS = [
 ];
 
 const NODE_INDEX = new Map(ALL_NODES.map((node, index) => [node.id, index]));
+// Presentation tiers keep the existing simulation and node interactions intact.
+const FEATURED_NODE_IDS = new Set(['flowers', 'vid-wildcard', 'vid-boom', 'crosswalk', 'vid-reel']);
+const PERIPHERAL_NODE_IDS = new Set(['rooftop', 'cargo', 'patrick', 'concrete']);
 
 function buildAdjacency() {
   const map = new Map<string, Set<string>>();
@@ -324,7 +327,7 @@ function stepPhysics(
   pointer: { x: number; y: number; active: boolean },
   cameraZoomed: boolean,
 ) {
-  const cx = width * 0.5;
+  const cx = width * (isDesktop ? 0.56 : 0.5);
   const cy = isDesktop ? height * 0.46 : height * 0.5;
   const count = ALL_NODES.length;
 
@@ -517,7 +520,9 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [zoomNodeId, setZoomNodeId] = useState<string | null>(null);
   const [activeCluster, setActiveCluster] = useState<string>('all');
-  const [selectedMediaIndex, setSelectedMediaIndex] = useState<number | null>(null);
+  const [selectedMediaId, setSelectedMediaId] = useState<string | null>(null);
+  const [videoMuted, setVideoMuted] = useState(true);
+  const [videoPaused, setVideoPaused] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [naturalBoxes, setNaturalBoxes] = useState<Record<string, BoxDim>>({});
 
@@ -525,6 +530,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
   const cameraRef = useRef<HTMLDivElement>(null);
   const sideCopyRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef<(HTMLElement | null)[]>([]);
+  const selectedMediaIdRef = useRef<string | null>(null);
   const edgeRefs = useRef<(SVGLineElement | null)[]>([]);
   const simRef = useRef<SimNode[]>([]);
   const dimsRef = useRef<Map<string, BoxDim>>(new Map());
@@ -532,7 +538,6 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
   const zoomNodeIdRef = useRef<string | null>(null);
   const zoomTargetRef = useRef<{ screenX: number; screenY: number } | null>(null);
   const lastZoomOutRef = useRef<{ id: string; at: number } | null>(null);
-  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const pointerRef = useRef({ x: 0, y: 0, active: false });
   const sizeRef = useRef<{
     width: number;
@@ -585,24 +590,24 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
     [mediaMode],
   );
 
+  const activeItem = selectedMediaId ? ALL_NODES[NODE_INDEX.get(selectedMediaId) ?? -1] : null;
+
+  const getActiveVideo = () => {
+    const index = selectedMediaId ? NODE_INDEX.get(selectedMediaId) : undefined;
+    return index === undefined ? null : nodeRefs.current[index]?.querySelector('video') ?? null;
+  };
+
   const picCount = useMemo(() => ALL_NODES.filter((n) => n.kind === 'ad').length, []);
   const videoCount = useMemo(() => ALL_NODES.filter((n) => n.kind === 'video').length, []);
 
-  const syncDom = useCallback((timeSec = 0) => {
+  const syncDom = useCallback(() => {
     const sim = simRef.current;
     if (sim.length !== ALL_NODES.length) return;
 
-    const isZoomed = zoomNodeIdRef.current !== null;
     for (let i = 0; i < ALL_NODES.length; i += 1) {
       const el = nodeRefs.current[i];
       if (!el) continue;
-      const node = ALL_NODES[i];
-      const tilt = (node.kind === 'ad' || node.kind === 'video') && !sim[i].dragging && !isZoomed && timeSec > 0
-        ? Math.sin(timeSec * (0.46 + (i % 4) * 0.08) + sim[i].phase) * 1.7
-        : 0;
-      el.style.transform = tilt !== 0
-        ? `translate3d(${sim[i].x.toFixed(1)}px, ${sim[i].y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${tilt.toFixed(2)}deg)`
-        : `translate3d(${sim[i].x.toFixed(1)}px, ${sim[i].y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      el.style.transform = `translate3d(${sim[i].x.toFixed(1)}px, ${sim[i].y.toFixed(1)}px, 0) translate(-50%, -50%)`;
     }
 
     for (let i = 0; i < ALL_EDGES.length; i += 1) {
@@ -625,7 +630,8 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
 
     const { width, height, scale, isDesktop, copyRect } = sizeRef.current;
     const sim = simRef.current;
-    const focusId = zoomNodeIdRef.current;
+    const selectedId = selectedMediaIdRef.current;
+    const focusId = selectedId ?? zoomNodeIdRef.current;
     let targetZoom = 1;
     let targetTx = 0;
     let targetTy = 0;
@@ -635,6 +641,13 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
       const node = fi !== undefined ? ALL_NODES[fi] : undefined;
       if (fi !== undefined && node && sim[fi]) {
         const dim = dimsRef.current.get(focusId);
+        if (selectedId) {
+          const cardWidth = (dim?.width ?? node.width) * scale;
+          const cardHeight = (dim?.height ?? node.height) * scale;
+          targetZoom = Math.max(1.3, Math.min(5.5, Math.min(width * 0.78, 560) / cardWidth, height * 0.66 / cardHeight));
+          targetTx = width * 0.5 - sim[fi].x * targetZoom;
+          targetTy = height * 0.5 - sim[fi].y * targetZoom;
+        } else {
         targetZoom = isDesktop ? 1.54 : 1.3;
         // Zoom directly around the hovered node's own screen anchor so the card stays pinned
         // under the cursor (zero jitter/ping-pong!), clamped only to keep it cleanly on screen.
@@ -651,6 +664,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
         const screenY = Math.min(maxY, Math.max(minY, desiredY));
         targetTx = screenX - sim[fi].x * targetZoom;
         targetTy = screenY - sim[fi].y * targetZoom;
+        }
       }
     }
 
@@ -663,6 +677,10 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
     cameraEl.style.transform = `translate3d(${cam.tx.toFixed(2)}px, ${cam.ty.toFixed(2)}px, 0) scale(${cam.zoom.toFixed(4)})`;
   }, []);
 
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) applyCamera(true);
+  }, [selectedMediaId, zoomNodeId, applyCamera]);
+
   const resetGraph = useCallback((reduced = false) => {
     const { width, height, scale, isDesktop, copyRect } = sizeRef.current;
     const sim = seedSimulation(width, height, isDesktop);
@@ -673,14 +691,16 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
     }
     simRef.current = sim;
     zoomNodeIdRef.current = null;
+    selectedMediaIdRef.current = null;
     zoomTargetRef.current = null;
     setZoomNodeId(null);
+    setSelectedMediaId(null);
     setHoveredId(null);
     cameraStateRef.current = { tx: 0, ty: 0, zoom: 1 };
     if (cameraRef.current) {
       cameraRef.current.style.transform = 'translate3d(0px, 0px, 0) scale(1)';
     }
-    syncDom(0);
+    syncDom();
   }, [syncDom]);
 
   useLayoutEffect(() => {
@@ -734,9 +754,9 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
       stepPhysics(
         simRef.current, dimsRef.current,
         width, height, scale, nowSec, true, isDesktop, copyRect,
-        pointerRef.current, zoomNodeIdRef.current !== null,
+        pointerRef.current, zoomNodeIdRef.current !== null || selectedMediaIdRef.current !== null,
       );
-      syncDom(nowSec);
+      syncDom();
       applyCamera(false);
       rafId = window.requestAnimationFrame(tick);
     };
@@ -765,7 +785,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
         for (let step = 0; step < 50; step += 1) {
           stepPhysics(simRef.current, dimsRef.current, width, height, scale, 0, false, isDesktop, copyRect, idlePointer, false);
         }
-        syncDom(0);
+        syncDom();
       } else {
         resetGraph(motion.matches);
       }
@@ -794,24 +814,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
     };
   }, [resetGraph, syncDom, applyCamera]);
 
-  // Lightbox keyboard navigation + lock background scroll on mobile
-  useEffect(() => {
-    if (selectedMediaIndex === null) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSelectedMediaIndex(null);
-      if (event.key === 'ArrowRight') setSelectedMediaIndex((idx) => (idx === null ? null : (idx + 1) % mediaItems.length));
-      if (event.key === 'ArrowLeft') setSelectedMediaIndex((idx) => (idx === null ? null : (idx - 1 + mediaItems.length) % mediaItems.length));
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [selectedMediaIndex, mediaItems.length]);
-
-  const activeFocusId = zoomNodeId ?? hoveredId;
+  const activeFocusId = selectedMediaId ?? zoomNodeId ?? hoveredId;
 
   const matchesFilters = useCallback((node: GraphNode) => {
     if (node.kind === 'core') return true;
@@ -850,13 +853,66 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
   const releaseZoom = useCallback((nodeId?: string) => {
     const id = nodeId ?? zoomNodeIdRef.current;
     if (id) lastZoomOutRef.current = { id, at: performance.now() };
+    selectedMediaIdRef.current = null;
+    setSelectedMediaId(null);
     zoomNodeIdRef.current = null;
     zoomTargetRef.current = null;
     setZoomNodeId(null);
     setHoveredId(null);
   }, []);
 
+  const openMedia = useCallback((node: GraphNode) => {
+    if (selectedMediaIdRef.current === node.id) return;
+    if (!mediaItems.some((item) => item.id === node.id)) setMediaMode('all');
+    selectedMediaIdRef.current = node.id;
+    zoomNodeIdRef.current = null;
+    zoomTargetRef.current = null;
+    setZoomNodeId(null);
+    setHoveredId(node.id);
+    setSelectedMediaId(node.id);
+    pointerRef.current.active = false;
+    const stage = stageRef.current;
+    if (stage) {
+      const rect = stage.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) {
+        stage.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+    }
+  }, [mediaItems]);
+
+  const navigateMedia = useCallback((direction: number) => {
+    const index = mediaItems.findIndex((item) => item.id === selectedMediaIdRef.current);
+    if (index !== -1) openMedia(mediaItems[(index + direction + mediaItems.length) % mediaItems.length]);
+  }, [mediaItems, openMedia]);
+
+  useEffect(() => {
+    if (!selectedMediaId) return;
+    const index = NODE_INDEX.get(selectedMediaId);
+    const video = index === undefined ? null : nodeRefs.current[index]?.querySelector('video');
+    setVideoMuted(true);
+    setVideoPaused(false);
+    return () => {
+      if (video) {
+        video.muted = true;
+        video.volume = 0;
+        if (video.paused) void video.play().catch(() => {});
+      }
+    };
+  }, [selectedMediaId]);
+
+  useEffect(() => {
+    if (!selectedMediaId) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') releaseZoom();
+      if (event.key === 'ArrowRight') navigateMedia(1);
+      if (event.key === 'ArrowLeft') navigateMedia(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedMediaId, releaseZoom, navigateMedia]);
+
   const enterZoom = useCallback((nodeId: string, index: number) => {
+    if (selectedMediaIdRef.current) return;
     const recent = lastZoomOutRef.current;
     if (recent && recent.id === nodeId && performance.now() - recent.at < 260) return;
     if (zoomNodeIdRef.current !== nodeId) {
@@ -874,7 +930,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
   }, []);
 
   const handlePointerDown = (index: number, event: ReactPointerEvent<HTMLElement>) => {
-    if (ALL_NODES[index].kind === 'core' || event.pointerType === 'touch') return;
+    if (selectedMediaIdRef.current || ALL_NODES[index].kind === 'core' || event.pointerType === 'touch') return;
     const stage = stageRef.current;
     const simNode = simRef.current[index];
     if (!stage || !simNode) return;
@@ -885,9 +941,6 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
     const py = (event.clientY - rect.top - cam.ty) / cam.zoom;
 
     simNode.dragging = true;
-    zoomNodeIdRef.current = null;
-    zoomTargetRef.current = null;
-    setZoomNodeId(null);
     dragRef.current = {
       index,
       pointerId: event.pointerId,
@@ -915,6 +968,9 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
     const py = (event.clientY - rect.top - cam.ty) / cam.zoom;
     if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 6) {
       drag.moved = true;
+      zoomNodeIdRef.current = null;
+      zoomTargetRef.current = null;
+      setZoomNodeId(null);
     }
 
     const simNode = simRef.current[index];
@@ -946,15 +1002,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
     if (wasClick) {
       const node = ALL_NODES[index];
       if (node.kind === 'ad' || node.kind === 'video') {
-        const idx = mediaItems.findIndex((item) => item.id === node.id);
-        if (idx !== -1) {
-          setSelectedMediaIndex(idx);
-        } else {
-          // If clicking a dimmed node from the opposite media mode, still open it cleanly by switching to All
-          setMediaMode('all');
-          const allItems = ALL_NODES.filter((n) => n.kind === 'ad' || n.kind === 'video');
-          setSelectedMediaIndex(allItems.findIndex((n) => n.id === node.id));
-        }
+        openMedia(node);
       } else if (node.kind === 'hub' && node.cluster) {
         setActiveCluster((prev) => (prev === node.cluster ? 'all' : node.cluster!));
       }
@@ -963,14 +1011,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
 
   const handleTouchClick = (node: GraphNode) => {
     if (node.kind === 'ad' || node.kind === 'video') {
-      const idx = mediaItems.findIndex((item) => item.id === node.id);
-      if (idx !== -1) {
-        setSelectedMediaIndex(idx);
-      } else {
-        setMediaMode('all');
-        const allItems = ALL_NODES.filter((n) => n.kind === 'ad' || n.kind === 'video');
-        setSelectedMediaIndex(allItems.findIndex((n) => n.id === node.id));
-      }
+      openMedia(node);
     } else if (node.kind === 'hub' && node.cluster) {
       setActiveCluster((prev) => (prev === node.cluster ? 'all' : node.cluster!));
     } else if (node.kind === 'core') {
@@ -981,7 +1022,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
   };
 
   const handleStagePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === 'touch') return;
+    if (event.pointerType === 'touch' || selectedMediaIdRef.current) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const sx = event.clientX - rect.left;
     const sy = event.clientY - rect.top;
@@ -1015,11 +1056,9 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
     }
   };
 
-  const activeItem = selectedMediaIndex === null ? null : mediaItems[selectedMediaIndex];
-
   return (
     <section
-      className={`hero-graph hero-graph--full hero-graph--${mediaMode}${isDragging ? ' is-dragging' : ''}${highlightedNodes ? ' has-focus' : ''}${zoomNodeId ? ' is-camera-zoomed' : ''}`}
+      className={`hero-graph hero-graph--full hero-graph--${mediaMode}${isDragging ? ' is-dragging' : ''}${highlightedNodes ? ' has-focus' : ''}${zoomNodeId || selectedMediaId ? ' is-camera-zoomed' : ''}${selectedMediaId ? ' is-inspecting' : ''}`}
       aria-label="CloutKart interactive creative graph"
     >
       <div className="hero-graph-mobile-copy">{children}</div>
@@ -1031,10 +1070,12 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
         onPointerMove={handleStagePointerMove}
         onPointerLeave={() => {
           pointerRef.current.active = false;
-          if (!dragRef.current) releaseZoom();
+          if (!dragRef.current && !selectedMediaIdRef.current) releaseZoom();
         }}
         onClick={(event) => {
-          if (event.target === event.currentTarget && zoomNodeIdRef.current) {
+          if (selectedMediaIdRef.current && !(event.target as Element).closest('button')) {
+            releaseZoom();
+          } else if (event.target === event.currentTarget && zoomNodeIdRef.current) {
             releaseZoom();
           }
         }}
@@ -1055,11 +1096,17 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
                   ? highlightedNodes.has(edge.source) && highlightedNodes.has(edge.target)
                   : false;
               const isEdgeDim = Boolean(highlightedNodes && !isEdgeActive);
+              const sourceIndex = NODE_INDEX.get(edge.source);
+              const tier = edge.source === 'core' || edge.target === 'core'
+                ? 'primary'
+                : sourceIndex !== undefined && ALL_NODES[sourceIndex].kind === 'style'
+                  ? 'peripheral'
+                  : 'secondary';
               return (
                 <line
                   key={edge.id}
                   ref={(el) => { edgeRefs.current[idx] = el; }}
-                  className={`hero-graph-edge${isEdgeActive ? ' is-active' : ''}${isEdgeDim ? ' is-dim' : ''}`}
+                  className={`hero-graph-edge hero-graph-edge--${tier}${isEdgeActive ? ' is-active' : ''}${isEdgeDim ? ' is-dim' : ''}`}
                 />
               );
             })}
@@ -1077,6 +1124,8 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
               const className = [
                 'hero-graph-node',
                 `hero-graph-node--${node.kind}`,
+                isMedia ? (FEATURED_NODE_IDS.has(node.id) ? 'is-featured' : 'is-supporting') : '',
+                PERIPHERAL_NODE_IDS.has(node.id) ? 'is-peripheral' : '',
                 isFocus ? 'is-focus' : '',
                 isNeighbor ? 'is-neighbor' : '',
                 isDim ? 'is-dim' : '',
@@ -1099,14 +1148,15 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
                   }
                   aria-label={
                     node.kind === 'ad'
-                      ? `Inspect ${node.label} (hover to zoom graph, click to open)`
+                      ? `Inspect ${node.label} (hover to zoom, click to center)`
                       : node.kind === 'video'
-                        ? `Inspect ${node.label} video (hover to zoom graph, click to play)`
+                        ? `Inspect ${node.label} video (hover to zoom, click to center)`
                         : node.kind === 'core'
                           ? 'CloutKart — show all creatives'
                           : `Filter ${node.label}`
                   }
                   onPointerEnter={(event) => {
+                    if (selectedMediaIdRef.current) return;
                     setHoveredId(node.id);
                     if (isMedia && event.pointerType !== 'touch' && !dragRef.current) {
                       enterZoom(node.id, index);
@@ -1117,11 +1167,13 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
                     if (!isMedia) setHoveredId(null);
                   }}
                   onFocus={() => {
+                    if (selectedMediaIdRef.current) return;
                     if (window.matchMedia('(pointer: coarse)').matches) return;
                     setHoveredId(node.id);
                     if (isMedia) enterZoom(node.id, index);
                   }}
                   onBlur={() => {
+                    if (selectedMediaIdRef.current) return;
                     if (isMedia) releaseZoom(node.id);
                     else setHoveredId(null);
                   }}
@@ -1183,6 +1235,31 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
             })}
           </div>
         </div>
+        {activeItem && (
+          <div className="hero-graph-inspect-controls" role="group" aria-label="Creative controls">
+            <span className="hero-graph-inspect-label" aria-live="polite">{activeItem.label}</span>
+            <button type="button" aria-label="Previous creative" onClick={() => navigateMedia(-1)}><ArrowLeft size={17} /></button>
+            <button type="button" aria-label="Next creative" onClick={() => navigateMedia(1)}><ArrowRight size={17} /></button>
+            {activeItem.kind === 'video' && (
+              <>
+                <button type="button" aria-label={videoPaused ? 'Play video' : 'Pause video'} onClick={() => {
+                  const video = getActiveVideo();
+                  if (!video) return;
+                  if (video.paused) { void video.play().then(() => setVideoPaused(false)).catch(() => {}); }
+                  else { video.pause(); setVideoPaused(true); }
+                }}>{videoPaused ? <Play size={17} /> : <Pause size={17} />}</button>
+                <button type="button" aria-label={videoMuted ? 'Unmute video' : 'Mute video'} onClick={() => {
+                  const video = getActiveVideo();
+                  if (!video) return;
+                  video.muted = !video.muted;
+                  video.volume = video.muted ? 0 : 1;
+                  setVideoMuted(video.muted);
+                }}>{videoMuted ? <VolumeX size={17} /> : <Volume2 size={17} />}</button>
+              </>
+            )}
+            <button type="button" aria-label="Back to graph" onClick={() => releaseZoom()}><X size={18} /></button>
+          </div>
+        )}
       </div>
 
       <div className="hero-graph-hud" role="toolbar" aria-label="Switch and filter creative graph">
@@ -1249,62 +1326,6 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
         </button>
       </div>
 
-      {activeItem && selectedMediaIndex !== null && (
-        <div
-          className="home-lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeItem.label}
-          onClick={() => setSelectedMediaIndex(null)}
-          onTouchStart={(event) => {
-            const touch = event.touches[0];
-            if (touch) swipeStartRef.current = { x: touch.clientX, y: touch.clientY };
-          }}
-          onTouchEnd={(event) => {
-            const start = swipeStartRef.current;
-            swipeStartRef.current = null;
-            const touch = event.changedTouches[0];
-            if (!start || !touch) return;
-            const dx = touch.clientX - start.x;
-            const dy = touch.clientY - start.y;
-            if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-              if (dx < 0) setSelectedMediaIndex((selectedMediaIndex + 1) % mediaItems.length);
-              else setSelectedMediaIndex((selectedMediaIndex - 1 + mediaItems.length) % mediaItems.length);
-            }
-          }}
-        >
-          <div className="home-lightbox-inner" onClick={(event) => event.stopPropagation()}>
-            <button type="button" className="home-lightbox-close" aria-label="Close preview" onClick={() => setSelectedMediaIndex(null)}><X size={20} /></button>
-            {activeItem.kind === 'video' ? (
-              <video
-                key={activeItem.src}
-                className="hero-graph-lightbox-video"
-                src={activeItem.src}
-                poster={activeItem.poster}
-                controls
-                autoPlay
-                muted
-                loop
-                playsInline
-              />
-            ) : (
-              <img src={activeItem.src} alt={activeItem.alt} />
-            )}
-            <div className="home-lightbox-bar">
-              <div>
-                <strong>{activeItem.label}</strong>
-                <span>
-                  {String(selectedMediaIndex + 1).padStart(2, '0')} / {String(mediaItems.length).padStart(2, '0')} · {activeItem.kind === 'video' ? 'VIDEO AD' : 'STATIC AD'}
-                </span>
-              </div>
-              <div className="home-lightbox-nav">
-                <button type="button" aria-label="Previous item" onClick={() => setSelectedMediaIndex((selectedMediaIndex - 1 + mediaItems.length) % mediaItems.length)}><ArrowLeft size={17} /></button>
-                <button type="button" aria-label="Next item" onClick={() => setSelectedMediaIndex((selectedMediaIndex + 1) % mediaItems.length)}><ArrowRight size={17} /></button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

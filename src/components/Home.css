@@ -707,3 +707,97 @@
   .home-hand-human--color { opacity: 1 !important; }
   .ck-paper-caret { display: none !important; }
 }
+
+/* The CloutKart Daily: a readable broadsheet with the hands over its newsprint. */
+.ck-paper--edition { aspect-ratio: auto; overflow: hidden; }
+.ck-paper--edition .ck-paper-inner { display: block; padding: clamp(22px, 2.6vw, 44px); }
+.ck-edition-masthead { color: #161412; text-align: center; border-bottom: 3px double #29241f; padding-bottom: 15px; }
+.ck-edition-topline { display: flex; justify-content: space-between; border-top: 1px solid #29241f; border-bottom: 1px solid #29241f; padding: 7px 0; font: 700 11px/1.2 'Lora', Georgia, serif; letter-spacing: .1em; text-transform: uppercase; }
+.ck-edition-name { margin: 10px 0 2px !important; font: 800 clamp(40px, 7vw, 100px)/.95 'Noto Serif Display', Georgia, serif; letter-spacing: -.055em; }
+.ck-edition-motto { margin: 7px 0 0 !important; font: italic 500 clamp(12px, 1.2vw, 17px)/1.3 'Lora', Georgia, serif; }
+.ck-paper--edition .ck-paper-headline { display: flex; flex: none; flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 0 .23em; margin: 0 !important; padding: 16px 0 18px; border-bottom: 1px solid #29241f; font-size: clamp(36px, 6.2vw, 96px); line-height: 1.03; text-align: left; }
+.ck-paper--edition .ck-paper-headline .ck-paper-line { margin: 0 !important; flex: none; }
+.ck-edition-article-header { padding: clamp(24px, 3vw, 44px) 0 20px; text-align: center; }
+.ck-edition-kicker { margin: 0 0 14px !important; font: 700 11px/1.3 'Lora', Georgia, serif; letter-spacing: .14em; text-transform: uppercase; }
+.ck-edition-kicker span { color: #7540aa; padding: 0 5px; }
+.ck-edition-article-header h3 { max-width: 23ch; margin: 0 auto !important; color: #141210 !important; font: 800 clamp(30px, 4.15vw, 64px)/1.02 'Noto Serif Display', Georgia, serif !important; letter-spacing: -.035em; text-transform: uppercase; }
+.ck-edition-deck { max-width: 55ch; margin: 16px auto 0 !important; font: italic 600 clamp(16px, 1.65vw, 24px)/1.3 'Lora', Georgia, serif; }
+.ck-edition-byline { margin: 17px 0 0 !important; font: 700 11px/1.4 'Lora', Georgia, serif; letter-spacing: .07em; text-transform: uppercase; }
+.ck-edition-byline span { padding: 0 5px; }
+.ck-edition-story { columns: 3; column-gap: clamp(24px, 3vw, 46px); column-rule: 1px solid #aaa296; padding: clamp(23px, 2.5vw, 38px) 0; font: 400 clamp(15px, 1.16vw, 18px)/1.55 'Lora', Georgia, serif; color: #211d19; }
+.ck-edition-story p { margin: 0 0 1em; }
+.ck-edition-story > p:first-child::first-letter { float: left; padding: .08em .1em 0 0; font: 800 3.6em/.7 'Noto Serif Display', Georgia, serif; }
+.ck-edition-story h4 { break-inside: avoid; break-after: avoid; margin: 1.1em 0 .55em !important; color: #141210 !important; font: 800 1.3em/1.12 'Noto Serif Display', Georgia, serif; text-transform: uppercase; }
+.ck-edition-story blockquote { break-inside: avoid; margin: 1em 0 0; padding: .65em 0; border-top: 3px double #29241f; border-bottom: 1px solid #29241f; font: italic 700 1.45em/1.2 'Lora', Georgia, serif; }
+.ck-edition-signoff { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 22px 0; border-top: 3px double #29241f; text-align: center; font: 700 clamp(14px, 1.25vw, 18px)/1.35 'Lora', Georgia, serif; text-transform: uppercase; }
+.ck-edition-signoff em { color: #40382f !important; font-size: .85em; font-weight: 400; text-transform: none; }
+.ck-paper--edition .ck-paper-footer { padding-top: 13px; margin-top: 0; font-size: 10px; }
+@media (max-width: 900px) {
+  .ck-edition-story { columns: 2; font-size: 16px; }
+}
+@media (max-width: 640px) {
+  .ck-paper--edition .ck-paper-inner { padding: 18px 16px; }
+  .ck-edition-topline { font-size: 9px; }
+  .ck-edition-name { font-size: clamp(39px, 10vw, 58px); }
+  .ck-edition-motto { font-size: 12px; }
+  .ck-paper--edition .ck-paper-headline { justify-content: center; gap: 0 .2em; font-size: clamp(34px, 10vw, 58px); padding: 13px 0; }
+  .ck-edition-article-header { padding: 26px 0 18px; }
+  .ck-edition-article-header h3 { font-size: clamp(28px, 7.5vw, 42px); }
+  .ck-edition-deck { font-size: 16px; }
+  .ck-edition-byline { font-size: 10px; }
+  .ck-edition-story { columns: 1; font-size: 16px; line-height: 1.58; }
+  .ck-edition-signoff { font-size: 14px; }
+}
+
+/* Keep the entire newspaper within the original hand-art frame. */
+.ck-paper--edition { aspect-ratio: 16 / 9; }
+.ck-paper--edition .ck-paper-inner { z-index: 1; display: flex; flex-direction: column; padding: 1.1cqw 2.5cqw 1cqw; min-height: 0; }
+.ck-edition-masthead { position: relative; z-index: 3; flex: none; padding-bottom: .55cqw; }
+.ck-edition-topline { padding: .32cqw 0; font-size: .65cqw; }
+.ck-edition-name { margin: .35cqw 0 .1cqw !important; font-size: 3cqw; }
+.ck-edition-motto { margin: .2cqw 0 0 !important; font-size: .82cqw; }
+.ck-paper--edition .ck-paper-headline { position: relative; z-index: 3; flex: none; padding: .35cqw 0 .45cqw; font-size: 4.6cqw; line-height: 1; }
+.ck-edition-article { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.ck-edition-article-header { position: relative; z-index: 3; flex: none; padding: .65cqw 0 .6cqw; border-bottom: 1px solid #29241f; }
+.ck-edition-kicker { display: none; }
+.ck-edition-article-header h3 { max-width: 45ch; font-size: 2.3cqw !important; line-height: 1.02; }
+.ck-edition-deck { max-width: none; margin: .4cqw auto 0 !important; font-size: 1.05cqw; }
+.ck-edition-byline { margin: .35cqw 0 0 !important; font-size: .67cqw; }
+.ck-edition-story-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #a99d8d transparent; }
+.ck-edition-story-scroll:focus-visible { outline: 2px solid #7540aa; outline-offset: -2px; }
+.ck-edition-story-scroll:focus { background: rgb(242 237 227 / .97); }
+.ck-edition-story { columns: 4; column-gap: 1.5cqw; padding: .65cqw 0; font-size: .88cqw; line-height: 1.3; }
+.ck-edition-story p { margin: 0 0 .55em; }
+.ck-edition-story h4 { margin: .55em 0 .3em !important; font-size: 1.18em; }
+.ck-edition-story blockquote { margin: .4em 0 0; padding: .25em 0; font-size: 1.3em; }
+.ck-edition-story .ck-punchline { color: #15110e; font-size: 1.1em; font-weight: 800; }
+.ck-edition-signoff { position: relative; z-index: 3; flex: none; gap: .12cqw; padding: .38cqw 0; font-size: .9cqw; }
+.ck-paper--edition .ck-paper-footer { position: relative; z-index: 3; flex: none; padding-top: .4cqw; font-size: .65cqw; }
+.ck-paper--edition > .home-arms { position: absolute; left: 0; bottom: -25%; width: 100%; margin: 0; }
+@media (max-width: 900px) {
+  .ck-paper--edition { aspect-ratio: 1.35; }
+  .ck-paper--edition .ck-paper-inner { padding: 10px 14px; }
+  .ck-edition-topline { padding: 3px 0; font-size: 7px; }
+  .ck-edition-name { margin: 4px 0 1px !important; font-size: clamp(22px, 5vw, 38px); }
+  .ck-edition-motto { margin: 2px 0 0 !important; font-size: clamp(8px, 1.3vw, 11px); }
+  .ck-paper--edition .ck-paper-headline { padding: 4px 0; font-size: clamp(23px, 5.8vw, 44px); }
+  .ck-edition-article-header { padding: 6px 0; }
+  .ck-edition-article-header h3 { font-size: clamp(15px, 2.9vw, 25px) !important; }
+  .ck-edition-deck { margin-top: 4px !important; font-size: clamp(9px, 1.5vw, 12px); }
+  .ck-edition-byline { margin-top: 4px !important; font-size: 7px; }
+  .ck-edition-byline::after { content: '  ·  SCROLL TO READ'; }
+  .ck-edition-story { columns: 2; column-gap: 14px; padding: 8px 0; font-size: clamp(10px, 1.45vw, 13px); line-height: 1.32; }
+  .ck-edition-signoff { padding: 4px 0; font-size: 9px; }
+  .ck-paper--edition .ck-paper-footer { padding-top: 4px; font-size: 7px; }
+  .ck-paper--edition > .home-arms { bottom: -8%; }
+}
+@media (max-width: 640px) {
+  .ck-paper--edition { aspect-ratio: 1.2; }
+  .ck-paper--edition .ck-paper-inner { padding: 8px 10px; }
+  .ck-edition-name { font-size: clamp(20px, 5.6vw, 30px); }
+  .ck-edition-motto { font-size: 7px; }
+  .ck-paper--edition .ck-paper-headline { flex-wrap: nowrap; gap: 0 .18em; font-size: clamp(19px, 5.5vw, 30px); }
+  .ck-edition-article-header h3 { font-size: clamp(13px, 3.5vw, 20px) !important; }
+  .ck-edition-deck { font-size: 8px; }
+  .ck-edition-story { font-size: 10px; }
+}
