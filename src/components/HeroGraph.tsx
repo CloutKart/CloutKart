@@ -1081,7 +1081,10 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
           }
         }}
       >
-        <div className="hero-graph-grid" aria-hidden="true" />
+        <picture className="hero-graph-mesh" aria-hidden="true">
+          <source media="(max-width: 900px)" srcSet={siteMediaUrl('public/graph-mesh-1200.webp')} />
+          <img src={siteMediaUrl('public/graph-mesh-2400.webp')} alt="" draggable={false} decoding="async" />
+        </picture>
         <div className="hero-graph-glow" aria-hidden="true" />
 
         {/* Stationary left-side hero copy stays razor-sharp while the graph camera dives in */}

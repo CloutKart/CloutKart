@@ -1,11 +1,13 @@
-﻿import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Calendar, Check, Mail, Plus } from 'lucide-react';
+﻿import { useContext, useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Calendar, Check, Mail, Moon, Plus, Sun } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { ThemeContext } from '../context/ThemeContext';
 import { siteMediaUrl } from '../lib/media';
 import { supabase } from '../lib/supabase';
 import HeroGraph from './HeroGraph';
 import './Home.css';
+import './HomeDark.css';
 
 const handsArtwork = siteMediaUrl('source/ref.png');
 const handsUncoloredArtwork = siteMediaUrl('source/ref-uncolored.png');
@@ -370,7 +372,16 @@ function ProcessArt() {
 
 export default function Home() {
   const { isLoggedIn, isAdmin } = useAuth();
+  const { theme, toggleTheme } = useContext(ThemeContext);
   const [selectedPlan, setSelectedPlan] = useState('');
+
+  useEffect(() => {
+    // A direct article link can arrive before React has mounted the newspaper.
+    if (window.location.hash === '#process' && window.scrollY === 0) {
+      document.getElementById('process')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }
+  }, []);
+
   function choosePlan(name: string) {
     setSelectedPlan(name);
     document.getElementById('contact')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -381,6 +392,18 @@ export default function Home() {
         <a href="#top" className="home-brand" aria-label="CloutKart home"><img className="home-brand-icon" src={siteMediaUrl('public/cloutkart-favicon.png')} alt="" /><span>CloutKart</span></a>
         <nav className="home-nav" aria-label="Main navigation"><a href="#process">How it works</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a></nav>
         <div className="home-header-actions">
+          <button
+            className="home-theme-toggle"
+            type="button"
+            role="switch"
+            aria-label="Dark mode"
+            aria-checked={theme === 'dark'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            onClick={toggleTheme}
+          >
+            <Sun size={16} aria-hidden="true" />
+            <Moon size={15} aria-hidden="true" />
+          </button>
           {isLoggedIn ? <Link className="home-account" to={isAdmin ? '/admin' : '/dashboard'}>Dashboard</Link> : <Link className="home-account" to="/login">Log in</Link>}
           <a className="home-button home-button-small" href="#contact">Let's talk <ArrowUpRight size={15} /></a>
         </div>

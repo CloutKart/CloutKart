@@ -11,13 +11,17 @@
     <meta name="author" content="CloutKart" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="theme-color" content="#f4f1ea" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
 
-    <!-- The newspaper identity uses one fixed light theme. -->
+    <!-- Restore the reader's choice before the first paint. -->
     <script>
       (function () {
-        document.documentElement.dataset.theme = 'light';
-        try { localStorage.setItem('ck-theme', 'light'); } catch (e) { /* storage is optional */ }
+        var theme = 'light';
+        try {
+          if (localStorage.getItem('ck-theme') === 'dark') theme = 'dark';
+        } catch (e) { /* storage is optional */ }
+        document.documentElement.dataset.theme = theme;
+        if (theme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#111113';
       })();
     </script>
 
