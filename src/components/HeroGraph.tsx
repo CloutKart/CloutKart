@@ -490,27 +490,11 @@ function stepPhysics(
       }
     }
 
-    if (isDesktop && copyRect) {
+    if (isDesktop && copyRect && (node.kind === 'ad' || node.kind === 'video')) {
       const dim = dims.get(node.id);
-      const halfW = ((dim?.width ?? node.width) * scale) * 0.5 + 18;
-      const halfH = ((dim?.height ?? node.height) * scale) * 0.5 + 16;
-      const exLeft = copyRect.left - halfW;
-      const exRight = copyRect.right + halfW;
-      const exTop = copyRect.top - halfH;
-      const exBottom = copyRect.bottom + halfH;
-      if (s.x > exLeft && s.x < exRight && s.y > exTop && s.y < exBottom) {
-        const pushRight = exRight - s.x;
-        const pushUp = s.y - exTop;
-        const pushDown = exBottom - s.y;
-        const minPush = Math.min(pushRight, pushUp, pushDown);
-        if (minPush === pushRight) {
-          s.fx += Math.min(28, pushRight * 0.45);
-        } else if (minPush === pushUp) {
-          s.fy -= Math.min(28, pushUp * 0.45);
-        } else {
-          s.fy += Math.min(28, pushDown * 0.45);
-        }
-      }
+      const halfW = ((dim?.width ?? node.width) * scale) * 0.5;
+      const safeLeft = copyRect.right + halfW + 34 * scale;
+      if (s.x < safeLeft) s.fx += Math.min(64, (safeLeft - s.x) * 0.55 + 4);
     }
   }
 
@@ -540,7 +524,10 @@ function stepPhysics(
     const dim = dims.get(node.id);
     const padX = ((dim?.width ?? node.width) * scale) * 0.5 + 8 * scale;
     const padY = ((dim?.height ?? node.height) * scale) * 0.5 + 8 * scale;
-    if (s.x < padX) { s.x = padX; s.vx *= -0.45; }
+    const mediaSafeLeft = isDesktop && copyRect && (node.kind === 'ad' || node.kind === 'video')
+      ? copyRect.right + ((dim?.width ?? node.width) * scale) * 0.5 + 34 * scale
+      : padX;
+    if (s.x < mediaSafeLeft) { s.x = mediaSafeLeft; s.vx = Math.max(0, s.vx * -0.2); }
     if (s.x > width - padX) { s.x = width - padX; s.vx *= -0.45; }
     if (s.y < padY) { s.y = padY; s.vy *= -0.45; }
     if (s.y > height - padY - hudSafeBottom) {
@@ -700,7 +687,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
         const desiredY = anchor ? anchor.screenY : sim[fi].y;
         const halfW = ((dim?.width ?? node.width) * scale * targetZoom) * 0.5 + 24;
         const halfH = ((dim?.height ?? node.height) * scale * targetZoom) * 0.5 + 24;
-        const minX = (isDesktop && copyRect ? copyRect.right + 16 * scale : 0) + halfW;
+        const minX = (isDesktop && copyRect ? copyRect.right + 34 * scale : 0) + halfW;
         const maxX = Math.max(minX, width - halfW);
         const minY = halfH;
         const maxY = Math.max(minY, height - 66 * scale - halfH);
@@ -730,6 +717,13 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
   const resetGraph = useCallback((reduced = false) => {
     const { width, height, scale, isDesktop, copyRect } = sizeRef.current;
     const sim = seedSimulation(width, height, isDesktop);
+    if (isDesktop && copyRect) {
+      ALL_NODES.forEach((node, index) => {
+        if (node.kind !== 'ad' && node.kind !== 'video') return;
+        const dim = dimsRef.current.get(node.id) ?? node;
+        sim[index].x = Math.max(sim[index].x, copyRect.right + dim.width * scale * 0.5 + 34 * scale);
+      });
+    }
     const warmup = reduced ? 240 : 180;
     const idlePointer = { x: 0, y: 0, active: false };
     for (let step = 0; step < warmup; step += 1) {
@@ -1028,9 +1022,14 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
     }
 
     const simNode = simRef.current[index];
-    const { width, height, scale } = sizeRef.current;
+    const { width, height, scale, isDesktop, copyRect } = sizeRef.current;
     const pad = 34 * scale;
-    simNode.x = Math.min(width - pad, Math.max(pad, px + drag.offsetX));
+    const node = ALL_NODES[index];
+    const dim = dimsRef.current.get(node.id) ?? node;
+    const mediaSafeLeft = isDesktop && copyRect && (node.kind === 'ad' || node.kind === 'video')
+      ? copyRect.right + dim.width * scale * 0.5 + 34 * scale
+      : pad;
+    simNode.x = Math.min(width - pad, Math.max(mediaSafeLeft, px + drag.offsetX));
     simNode.y = Math.min(height - pad - 54 * scale, Math.max(pad, py + drag.offsetY));
     simNode.vx = (px - drag.lastX) * 0.45;
     simNode.vy = (py - drag.lastY) * 0.45;
