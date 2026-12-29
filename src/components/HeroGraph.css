@@ -1,7 +1,7 @@
 .hero-graph--full {
   position: relative;
   width: 100%;
-  height: calc(100svh - 64px);
+  height: calc(100svh - 84px);
   min-height: 700px;
   background: var(--home-bg);
   overflow: hidden;
@@ -100,11 +100,23 @@
   box-shadow: none;
   pointer-events: none;
 }
+.hero-graph-side-copy::before {
+  content: '';
+  position: absolute;
+  inset: -22px -28px -22px -16px;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 38% 50%, rgb(244 241 234 / .98) 0%, rgb(244 241 234 / .94) 48%, rgb(244 241 234 / .8) 72%, rgb(244 241 234 / 0) 100%);
+  filter: blur(8px);
+  pointer-events: none;
+}
 [data-theme='light'] .hero-graph-side-copy {
   background: transparent;
   box-shadow: none;
 }
 .hero-graph-side-copy .home-hero-copy {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
