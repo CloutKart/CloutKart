@@ -81,7 +81,7 @@ function fitAspectBox(naturalW: number, naturalH: number, targetArea: number, ma
   return { width, height, radius: Math.round(Math.hypot(width, height) * 0.52) };
 }
 
-/* Unified Obsidian Constellation (14 Static Ads + 7 Live Muted Videos = 21 Creatives) */
+/* Unified Obsidian Constellation (12 Static Ads + 7 Live Muted Videos = 19 Creatives) */
 const ALL_NODES: GraphNode[] = [
   // Pure CloutKart favicon core right in the middle
   { id: 'core', label: 'CloutKart', kind: 'core', radius: 52, width: 92, height: 92, seedX: 0.50, seedY: 0.46 },
@@ -98,7 +98,6 @@ const ALL_NODES: GraphNode[] = [
   { id: 'flowers', label: 'Bloom Crochet', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/Flowers.png'), thumbnailSrc: graphThumb('flowers'), alt: 'Crochet flower product ad', radius: 66, width: 96, height: 128, seedX: 0.33, seedY: 0.14 },
   { id: 'luffy', label: 'Straw Hat Keychain', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/Luffy.png'), thumbnailSrc: graphThumb('luffy'), alt: 'Straw hat crochet keychain ad', radius: 64, width: 92, height: 130, seedX: 0.43, seedY: 0.13 },
   { id: 'backpack', label: 'Unpack The Adventure', kind: 'ad', cluster: 'products', src: `${SB}/images/e2c3dc6f-c11d-42f5-acbd-fe3ac62bf75d/1779955494894-0.png`, thumbnailSrc: graphThumb('backpack'), alt: 'Canvas travel backpack flatlay ad', radius: 62, width: 108, height: 108, seedX: 0.53, seedY: 0.12 },
-  { id: 'cloak', label: 'Cloak Graphic Tee', kind: 'ad', cluster: 'streetwear', src: `${SB}/sections/1780407676856.png`, thumbnailSrc: graphThumb('cloak'), alt: 'Cloak anime streetwear tee ad', radius: 62, width: 108, height: 108, seedX: 0.76, seedY: 0.13 },
   { id: 'elevator', label: 'Steel Mirror Fit', kind: 'ad', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/elevator-mirror.jpeg'), thumbnailSrc: graphThumb('elevator'), alt: 'Streetwear elevator editorial', radius: 62, width: 96, height: 120, seedX: 0.86, seedY: 0.14 },
   { id: 'rooftop', label: 'Rooftop Denim', kind: 'ad', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/rooftop-denim.jpeg'), thumbnailSrc: graphThumb('rooftop'), alt: 'Blue-hour rooftop denim campaign', radius: 64, width: 98, height: 122, seedX: 0.94, seedY: 0.18 },
 
@@ -119,7 +118,6 @@ const ALL_NODES: GraphNode[] = [
   { id: 'concrete', label: 'Concrete Wash', kind: 'ad', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/concrete-denim.jpeg'), thumbnailSrc: graphThumb('concrete'), alt: 'Minimalist concrete wall denim flatlay', radius: 60, width: 94, height: 118, seedX: 0.82, seedY: 0.77 },
   { id: 'vid-reel', label: 'Streetwear Reel', kind: 'video', cluster: 'streetwear', src: siteMediaUrl('public/WhatsApp Video 2026-12-27 at 13.26.53.mp4'), previewSrc: graphVideoPreview('vid-reel'), poster: graphThumb('vid-reel'), alt: 'Featured streetwear video reel', radius: 108, width: 146, height: 222, seedX: 0.90, seedY: 0.75 },
   { id: 'vid-boots-lifestyle', label: 'Boots by the Ride', kind: 'video', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/newsamp-motion-03.mp4'), previewSrc: graphVideoPreview('vid-boots-lifestyle'), poster: graphThumb('vid-boots-lifestyle'), alt: 'Leather boots beside a car in a streetwear video', radius: 118, width: 148, height: 264, seedX: 0.95, seedY: 0.61 },
-  { id: 'cargo', label: 'Cargo Denim Studio', kind: 'ad', cluster: 'streetwear', src: `${SB}/sections/1779962448058.png`, thumbnailSrc: graphThumb('cargo'), alt: 'Wide-leg blue cargo denim studio shoot', radius: 62, width: 104, height: 104, seedX: 0.96, seedY: 0.75 },
 ];
 
 const ALL_EDGES: GraphEdge[] = [
@@ -146,7 +144,6 @@ const ALL_EDGES: GraphEdge[] = [
   // Editorial links
   { id: 'ed-luffy', source: 'editorial', target: 'luffy', restLength: 220, strength: 0.02 },
   { id: 'ed-backpack', source: 'editorial', target: 'backpack', restLength: 125, strength: 0.032 },
-  { id: 'ed-cloak', source: 'editorial', target: 'cloak', restLength: 235, strength: 0.02 },
 
   // Products links
   { id: 'pr-boom', source: 'products', target: 'boom', restLength: 210, strength: 0.026 },
@@ -155,7 +152,6 @@ const ALL_EDGES: GraphEdge[] = [
   { id: 'pr-sleakco-v', source: 'products', target: 'vid-sleakco', restLength: 165, strength: 0.03 },
 
   // Streetwear links
-  { id: 'sw-cloak', source: 'streetwear', target: 'cloak', restLength: 200, strength: 0.028 },
   { id: 'sw-elevator', source: 'streetwear', target: 'elevator', restLength: 265, strength: 0.022 },
   { id: 'sw-rooftop', source: 'streetwear', target: 'rooftop', restLength: 345, strength: 0.018 },
   { id: 'sw-otakawa-v', source: 'streetwear', target: 'vid-otakawa', restLength: 155, strength: 0.034 },
@@ -170,7 +166,6 @@ const ALL_EDGES: GraphEdge[] = [
   { id: 'mo-boom-v', source: 'motion', target: 'vid-boom', restLength: 280, strength: 0.014 },
   { id: 'mo-sleakco-v', source: 'motion', target: 'vid-sleakco', restLength: 215, strength: 0.024 },
   { id: 'mo-reel-v', source: 'motion', target: 'vid-reel', restLength: 200, strength: 0.028 },
-  { id: 'mo-cargo', source: 'motion', target: 'cargo', restLength: 260, strength: 0.016 },
 ];
 
 const MODE_OPTIONS: { id: MediaMode; label: string; icon: 'all' | 'pics' | 'videos' }[] = [
@@ -189,7 +184,7 @@ const CLUSTER_FILTERS = [
 const NODE_INDEX = new Map(ALL_NODES.map((node, index) => [node.id, index]));
 // Presentation tiers keep the existing simulation and node interactions intact.
 const FEATURED_NODE_IDS = new Set(['flowers', 'vid-boom', 'crosswalk', 'vid-reel']);
-const PERIPHERAL_NODE_IDS = new Set(['rooftop', 'cargo', 'patrick', 'concrete']);
+const PERIPHERAL_NODE_IDS = new Set(['rooftop', 'patrick', 'concrete']);
 
 function getNodeVisualScale(node: GraphNode): number {
   if (node.kind === 'core') return 96 / node.width;
@@ -291,7 +286,6 @@ const MOBILE_SEEDS: Record<string, [number, number]> = {
   flowers: [0.11, 0.13],
   luffy: [0.28, 0.11],
   backpack: [0.44, 0.10],
-  cloak: [0.76, 0.11],
   elevator: [0.90, 0.14],
 
   // Upper sides
@@ -316,7 +310,6 @@ const MOBILE_SEEDS: Record<string, [number, number]> = {
   'vid-sleakco': [0.55, 0.90],
   concrete: [0.81, 0.88],
   'vid-reel': [0.89, 0.87],
-  cargo: [0.35, 0.49],
 };
 
 function getNodeSeed(node: GraphNode, isDesktop: boolean): [number, number] {
