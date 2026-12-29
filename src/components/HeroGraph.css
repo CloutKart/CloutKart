@@ -1,18 +1,18 @@
 .hero-graph--full {
-  --fg-ink: #191715;
-  --fg-paper: #fff9ef;
-  --fg-rule: #21160d45;
-  --fg-secondary: #544f47;
-  --fg-accent: #7e44c2;
-  --studio-shadow: #4733192b;
-  --studio-beam: #fff9d867;
+  --fg-ink: #f6f1e7;
+  --fg-paper: #19171a;
+  --fg-rule: #f6f1e742;
+  --fg-secondary: #e4ddd2;
+  --fg-accent: #c19afa;
+  --studio-shadow: #0006;
+  --studio-beam: #fff1d81e;
   position: relative;
   isolation: isolate;
   width: 100%;
   min-height: calc(620px + var(--masthead-height));
   height: 100svh;
   padding-top: var(--masthead-height);
-  background: radial-gradient(ellipse at 42% 28%, #fffaf0 10%, #f1e9da 66%, #d7cbb8);
+  background: #07060a url('/cloud-of-creation-poster.jpg') center 42% / cover no-repeat;
   color: var(--fg-ink);
   overflow: clip;
   user-select: none;
@@ -27,7 +27,36 @@
   --fg-accent: #c19afa;
   --studio-shadow: #0006;
   --studio-beam: #fff1d81e;
-  background: radial-gradient(ellipse at 38% 34%, #242224, #171619 56%, #0d0d10);
+  background: #07060a url('/cloud-of-creation-poster.jpg') center 42% / cover no-repeat;
+}
+
+.hero-creation-video {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  pointer-events: none;
+}
+.hero-creation-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(7 6 10 / .72) 0%, rgb(7 6 10 / .28) 16%, transparent 34%),
+    linear-gradient(90deg, rgb(7 6 10 / .62) 0%, rgb(7 6 10 / .34) 26%, rgb(7 6 10 / .08) 46%, transparent 64%);
+}
+@media (max-width: 900px) {
+  .hero-creation-scrim {
+    background:
+      linear-gradient(180deg, rgb(7 6 10 / .78) 0%, rgb(7 6 10 / .42) 28%, rgb(7 6 10 / .18) 52%, rgb(7 6 10 / .5) 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-creation-video { display: none; }
 }
 
 /* Fine paper grain shared with the CloutKart Daily. */
@@ -566,6 +595,7 @@
   height: 100%;
   object-fit: contain;
   pointer-events: none;
+  filter: invert(1) hue-rotate(180deg) brightness(1.15);
 }
 [data-theme='dark'] .home-redesign .fg-core img {
   filter: invert(1) hue-rotate(180deg) brightness(1.15);

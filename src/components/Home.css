@@ -876,10 +876,10 @@
   .home-contact-column .home-form-wide { grid-column: auto; }
 }
 
-/* Transparent masthead over the same light as the creative graph. */
+/* Transparent masthead over the creation video. */
 .home-header {
-  --nav-ink: #1c1917;
-  --nav-paper: #fffaf0;
+  --nav-ink: #f6f1e7;
+  --nav-paper: #141216;
   position: absolute;
   inset: 0 0 auto;
   z-index: 2;
@@ -902,7 +902,11 @@
   letter-spacing: -.025em;
   gap: 9px;
 }
-.home-header .home-brand-icon { width: 1.16em; height: 1.16em; }
+.home-header .home-brand-icon {
+  width: 1.16em;
+  height: 1.16em;
+  filter: invert(1) hue-rotate(180deg) brightness(1.15);
+}
 .home-nav, .home-header-actions { display: flex; align-items: center; white-space: nowrap; }
 .home-nav { gap: clamp(22px, 2.7vw, 48px); }
 .home-header-actions { justify-self: end; gap: clamp(14px, 1.65vw, 30px); }

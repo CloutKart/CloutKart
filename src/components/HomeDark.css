@@ -25,7 +25,7 @@
   .hero-graph--full {
     --studio-shadow: #0006;
     --studio-beam: #fff1d81e;
-    background: radial-gradient(ellipse at 38% 34%, #242224, #171619 56%, #0d0d10);
+    background: #07060a url('/cloud-of-creation-poster.jpg') center 42% / cover no-repeat;
   }
   .hero-graph--full::before {
     mix-blend-mode: screen;

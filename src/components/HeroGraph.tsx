@@ -248,6 +248,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
+  const creationVideoRef = useRef<HTMLVideoElement>(null);
   const galleryRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
@@ -463,6 +464,23 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
       document.removeEventListener('visibilitychange', syncVisibility);
     };
   }, []);
+
+  useEffect(() => {
+    const video = creationVideoRef.current;
+    const section = video?.closest('section');
+    if (!video || !section) return;
+    const sync = (visible: boolean) => {
+      if (!visible || reducedMotionRef.current || document.hidden) {
+        video.pause();
+        return;
+      }
+      void video.play().catch(() => {});
+    };
+    const io = new IntersectionObserver(([entry]) => sync(Boolean(entry?.isIntersecting)), { threshold: 0.12 });
+    io.observe(section);
+    sync(section.getBoundingClientRect().bottom > 0 && section.getBoundingClientRect().top < window.innerHeight);
+    return () => io.disconnect();
+  }, [reducedMotion, pageHidden]);
 
   const transitionToSet = useCallback(
     (nextIndex: number) => {
@@ -738,6 +756,19 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
       className={`hero-graph--full${isCameraZoomed ? ' is-camera-zoomed' : ''}${isInspecting ? ' is-inspecting' : ''}${phase !== 'idle' ? ` is-${phase}` : ''}`}
       aria-label="CloutKart focused creative graph"
     >
+      <video
+        ref={creationVideoRef}
+        className="hero-creation-video"
+        src="/cloud-of-creation.mp4"
+        poster="/cloud-of-creation-poster.jpg"
+        muted
+        loop
+        playsInline
+        autoPlay
+        preload="metadata"
+        aria-hidden="true"
+      />
+      <div className="hero-creation-scrim" aria-hidden="true" />
       <div className="hero-studio-light" aria-hidden="true" />
 
       <div
