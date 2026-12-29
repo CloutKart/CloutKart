@@ -90,7 +90,7 @@
 .hero-graph-side-copy {
   position: absolute;
   left: clamp(24px, 3vw, 84px);
-  top: 46%;
+  top: 50%;
   transform: translateY(-50%);
   z-index: 5;
   width: min(26.5vw, 560px);
