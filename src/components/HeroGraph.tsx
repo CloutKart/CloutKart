@@ -75,9 +75,9 @@ const EMERGE_MS = 680;
 const CORE_POS = { x: 50, y: 46 };
 
 const GROUP_ANCHORS: GroupAnchor[] = [
-  { id: 'crochet', title: 'Crochet', x: 29.5, y: 37.5 },
+  { id: 'crochet', title: 'Crochet', x: 30, y: 37.5 },
   { id: 'streetwear', title: 'Streetwear', x: 70, y: 43.5 },
-  { id: 'products', title: 'Products', x: 45, y: 59.5 },
+  { id: 'products', title: 'Products', x: 44.5, y: 59.5 },
 ];
 
 /* All 19 creatives (12 static ads + 7 live muted videos) divided cleanly across 2 sets (10 + 9). */
@@ -116,31 +116,31 @@ const GRAPH_SETS: GraphSet[] = [
     label: 'Set 01',
     // 10 creatives: 3 Crochet + 4 Streetwear + 3 Products (4 videos, 6 static)
     placements: [
-      { id: 'flowers', x: 12, y: 20.5, w: 19.2 },
-      { id: 'fishes', x: 34.5, y: 14, w: 16 },
-      { id: 'teddy', x: 9.5, y: 58, w: 18.2 },
-      { id: 'vid-campfire-fit', x: 54.5, y: 17.5, w: 12.5 },
-      { id: 'vid-gymwear-fit', x: 74, y: 18.5, w: 12.5 },
-      { id: 'rooftop', x: 90.5, y: 37.5, w: 16 },
-      { id: 'elevator', x: 87, y: 69, w: 16 },
-      { id: 'vid-boom', x: 27, y: 75.5, w: 13 },
-      { id: 'vid-otakawa', x: 47.5, y: 79, w: 24 },
-      { id: 'boom', x: 69, y: 73.5, w: 12.5 },
+      { id: 'flowers', x: 11.5, y: 20, w: 21.5 },
+      { id: 'fishes', x: 35.2, y: 14, w: 18.5 },
+      { id: 'teddy', x: 9.8, y: 60.5, w: 19.6 },
+      { id: 'vid-campfire-fit', x: 55, y: 17.5, w: 14 },
+      { id: 'vid-gymwear-fit', x: 73, y: 18.5, w: 14 },
+      { id: 'rooftop', x: 90.5, y: 39, w: 18.2 },
+      { id: 'elevator', x: 88, y: 74, w: 18.2 },
+      { id: 'vid-boom', x: 27.8, y: 78, w: 14.2 },
+      { id: 'vid-otakawa', x: 49, y: 81, w: 26 },
+      { id: 'boom', x: 70.2, y: 76, w: 14 },
     ],
   },
   {
     label: 'Set 02',
     // 9 creatives: 2 Crochet + 4 Streetwear + 3 Products (3 videos, 6 static)
     placements: [
-      { id: 'luffy', x: 16, y: 18, w: 18.2 },
-      { id: 'patrick', x: 10.5, y: 58.5, w: 18.5 },
-      { id: 'crosswalk', x: 46.5, y: 16, w: 18.2 },
-      { id: 'vid-reel', x: 72, y: 18.5, w: 13.5 },
-      { id: 'concrete', x: 90.5, y: 39, w: 16.5 },
-      { id: 'vid-boots-lifestyle', x: 87.5, y: 70.5, w: 13.5 },
-      { id: 'backpack', x: 30.5, y: 76.5, w: 19 },
-      { id: 'creatine', x: 51.5, y: 76.7, w: 11.8 },
-      { id: 'vid-sleakco', x: 70.5, y: 73, w: 13 },
+      { id: 'luffy', x: 13.2, y: 18.5, w: 20 },
+      { id: 'patrick', x: 10.5, y: 61, w: 20.5 },
+      { id: 'crosswalk', x: 45.8, y: 16.5, w: 21 },
+      { id: 'vid-reel', x: 72, y: 19, w: 15 },
+      { id: 'concrete', x: 90.2, y: 40, w: 18.6 },
+      { id: 'vid-boots-lifestyle', x: 88, y: 74.5, w: 14.8 },
+      { id: 'backpack', x: 32.2, y: 79, w: 21 },
+      { id: 'creatine', x: 53.5, y: 79, w: 13.6 },
+      { id: 'vid-sleakco', x: 71.8, y: 76, w: 14.4 },
     ],
   },
 ];
@@ -372,7 +372,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
     const galLeft = galleryRect.left - frameRect.left;
     const galRight = galleryRect.right - frameRect.left;
     const galTop = galleryRect.top - frameRect.top;
-    const galBottom = galleryRect.bottom - frameRect.top - (isDesktop ? 56 : 12);
+    const galBottom = galleryRect.bottom - frameRect.top - (isDesktop ? 50 : 12);
     const halfW = (cardW * targetZoom) * 0.5 + pad;
     const halfH = (cardH * targetZoom) * 0.5 + pad;
 
@@ -572,17 +572,6 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
       setHoveredGroup(creative.group);
       setSelectedMediaId(creative.id);
       startCameraLoop();
-
-      const stage = stageRef.current;
-      if (stage) {
-        const rect = stage.getBoundingClientRect();
-        if (rect.top < 0 || rect.bottom > window.innerHeight) {
-          stage.scrollIntoView({
-            block: 'center',
-            behavior: reducedMotionRef.current ? 'auto' : 'smooth',
-          });
-        }
-      }
     },
     [clearPhaseTimer, startCameraLoop],
   );

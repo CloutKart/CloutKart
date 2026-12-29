@@ -14,7 +14,7 @@
   padding-top: var(--masthead-height);
   background: radial-gradient(ellipse at 42% 28%, #fffaf0 10%, #f1e9da 66%, #d7cbb8);
   color: var(--fg-ink);
-  overflow: hidden;
+  overflow: clip;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -89,7 +89,7 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 35% minmax(0, 1fr);
+  grid-template-columns: 33% minmax(0, 1fr);
   align-items: center;
   width: 100%;
   height: 100%;
@@ -114,7 +114,7 @@
 }
 .fg-copy .home-hero-copy h1 {
   margin: 0;
-  font: 400 clamp(54px, 5.9vw, 128px)/.98 'Vielotta', Georgia, serif;
+  font: 400 clamp(44px, 5.4vw, 122px)/.98 'Vielotta', Georgia, serif;
   letter-spacing: 0;
   color: var(--fg-ink);
 }
@@ -123,7 +123,7 @@
   font-style: normal;
 }
 .fg-copy .home-hero-copy > p {
-  max-width: min(24em, 31vw);
+  max-width: min(24em, 28vw);
   margin: 18px 0 24px;
   font: 400 clamp(14px, 1.09vw, 22px)/1.6 'Times New Roman', Times, serif;
   color: var(--fg-secondary);
@@ -197,7 +197,7 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
-  padding-bottom: 50px;
+  padding-bottom: 46px;
   container-type: size;
 }
 
@@ -205,13 +205,14 @@
   z-index: 4;
 }
 
-/* Untransformed measurement frame; .fg-map inside holds the live camera transform. */
+/* Untransformed measurement frame; .fg-map inside holds the live camera transform.
+   100cqh already excludes .fg-gallery padding-bottom because container-type: size measures the content box. */
 .fg-map-frame {
-  --fg-aspect: 1.24;
+  --fg-aspect: 1.28;
   position: relative;
-  width: min(98cqw, calc((100cqh - 50px) * 1.24));
-  aspect-ratio: 1.24;
-  margin-left: -1%;
+  width: min(99cqw, calc(100cqh * 1.28));
+  aspect-ratio: 1.28;
+  margin-left: 0;
   container-type: inline-size;
 }
 
@@ -460,13 +461,13 @@
 
 .fg-tag {
   z-index: 4;
-  gap: .5em;
-  padding: .34em .75em .38em;
+  gap: .45em;
+  padding: .3em .64em .32em;
   border: 1px solid var(--fg-rule);
   border-radius: 0;
   background: var(--fg-paper);
   color: var(--fg-ink);
-  font: 600 clamp(10px, 1.5cqw, 17px)/1.2 Georgia, 'Times New Roman', serif;
+  font: 600 clamp(10px, 1.42cqw, 16px)/1.2 Georgia, 'Times New Roman', serif;
   letter-spacing: .025em;
   white-space: nowrap;
   box-shadow: 0 3px 9px #14100e16;
@@ -524,9 +525,9 @@
 
 .fg-core {
   z-index: 8;
-  width: 11.2%;
+  width: 10%;
   aspect-ratio: 1;
-  padding: 2%;
+  padding: 1.8%;
   border-radius: 50%;
   border: 1px solid var(--fg-rule);
   background: var(--fg-paper);
@@ -573,7 +574,7 @@
 /* Stationary set pagination bar with 6-second cycle hairline indicator */
 .fg-page {
   position: absolute;
-  inset: auto auto 10px 50%;
+  inset: auto auto 6px 50%;
   translate: -50% 0;
   z-index: 6;
   display: flex;
@@ -733,13 +734,13 @@
     font-size: 9px;
   }
   .fg-gallery {
-    height: calc(min(94vw, 630px) + 54px);
-    min-height: 400px;
-    padding-bottom: 54px;
+    height: calc(min(96vw, 660px) + 52px);
+    min-height: 410px;
+    padding-bottom: 52px;
   }
   .fg-map-frame {
     --fg-aspect: 1.18;
-    width: min(96cqw, calc((100cqh - 54px) * 1.18));
+    width: min(98cqw, calc(100cqh * 1.18));
     aspect-ratio: 1.18;
     margin-left: 0;
   }
