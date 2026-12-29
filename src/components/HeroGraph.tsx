@@ -1,45 +1,52 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Film, Image as ImageIcon, Layers, Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+  type TouchEvent as ReactTouchEvent,
+} from 'react';
+import { ArrowLeft, ArrowRight, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
 import { siteMediaUrl } from '../lib/media';
 import './HeroGraph.css';
 
-type MediaMode = 'all' | 'pics' | 'videos';
-type NodeKind = 'core' | 'hub' | 'style' | 'ad' | 'video';
+type GroupId = 'crochet' | 'streetwear' | 'products';
+type CreativeKind = 'ad' | 'video';
+type TransitionPhase = 'idle' | 'collapsing' | 'emerging';
 
-type GraphNode = {
+type Creative = {
   id: string;
   label: string;
-  kind: NodeKind;
-  cluster?: string;
-  src?: string;
+  kind: CreativeKind;
+  group: GroupId;
+  src: string;
   thumbnailSrc?: string;
   previewSrc?: string;
   poster?: string;
-  alt?: string;
-  radius: number;
-  width: number;
-  height: number;
-  seedX: number;
-  seedY: number;
+  alt: string;
+  ratio: number;
 };
 
-type GraphEdge = {
+type SlotPlacement = {
   id: string;
-  source: string;
-  target: string;
-  restLength: number;
-  strength: number;
-};
-
-type SimNode = {
   x: number;
   y: number;
-  vx: number;
-  vy: number;
-  fx: number;
-  fy: number;
-  dragging: boolean;
-  phase: number;
+  w: number;
+};
+
+type GroupAnchor = {
+  id: GroupId;
+  title: string;
+  x: number;
+  y: number;
+};
+
+type GraphSet = {
+  label: string;
+  placements: SlotPlacement[];
 };
 
 type CameraState = {
@@ -48,1288 +55,1000 @@ type CameraState = {
   zoom: number;
 };
 
-type BoxDim = {
-  width: number;
-  height: number;
-  radius: number;
+type TileVars = CSSProperties & {
+  '--fg-dx': string;
+  '--fg-dy-raw': string;
+  '--fg-delay': string;
+};
+
+type BranchVars = CSSProperties & {
+  '--fg-delay': string;
 };
 
 const SB = 'https://kgbsnsahrtsecqmevsfy.supabase.co/storage/v1/object/public/portfolio';
 const graphThumb = (id: string) => siteMediaUrl(`public/graph-thumbs/${id}.webp`);
 const graphVideoPreview = (id: string) => siteMediaUrl(`public/graph-videos/${id}.mp4`);
 
-/** Convert natural media dimensions into a balanced card box preserving the exact original aspect ratio. */
-function fitAspectBox(naturalW: number, naturalH: number, targetArea: number, maxSide = 210): BoxDim {
-  if (!naturalW || !naturalH) {
-    return { width: 140, height: 140, radius: 80 };
-  }
-  const ratio = naturalW / naturalH;
-  let height = Math.sqrt(targetArea / ratio);
-  let width = height * ratio;
-  if (width > maxSide) {
-    const k = maxSide / width;
-    width *= k;
-    height *= k;
-  }
-  if (height > maxSide) {
-    const k = maxSide / height;
-    width *= k;
-    height *= k;
-  }
-  width = Math.round(width);
-  height = Math.round(height);
-  return { width, height, radius: Math.round(Math.hypot(width, height) * 0.52) };
-}
+const SET_INTERVAL_MS = 6000;
+const COLLAPSE_MS = 480;
+const EMERGE_MS = 680;
+const CORE_POS = { x: 50, y: 46 };
 
-/* Unified Obsidian Constellation (12 Static Ads + 7 Live Muted Videos = 19 Creatives) */
-const ALL_NODES: GraphNode[] = [
-  // Pure CloutKart favicon core right in the middle
-  { id: 'core', label: 'CloutKart', kind: 'core', radius: 52, width: 92, height: 92, seedX: 0.50, seedY: 0.46 },
-
-  // Vertical & craft hubs
-  { id: 'crochet', label: '#crochet', kind: 'hub', cluster: 'crochet', radius: 30, width: 88, height: 32, seedX: 0.41, seedY: 0.31 },
-  { id: 'studio', label: '#studio', kind: 'style', radius: 26, width: 76, height: 28, seedX: 0.41, seedY: 0.62 },
-  { id: 'editorial', label: '#editorial', kind: 'style', radius: 28, width: 86, height: 28, seedX: 0.58, seedY: 0.22 },
-  { id: 'products', label: '#products', kind: 'hub', cluster: 'products', radius: 32, width: 92, height: 32, seedX: 0.61, seedY: 0.64 },
-  { id: 'streetwear', label: '#streetwear', kind: 'hub', cluster: 'streetwear', radius: 34, width: 100, height: 32, seedX: 0.72, seedY: 0.37 },
-  { id: 'motion', label: '#motion', kind: 'style', radius: 26, width: 78, height: 28, seedX: 0.80, seedY: 0.61 },
-
-  // Top row — Crochet, Products, Streetwear & Video
-  { id: 'flowers', label: 'Bloom Crochet', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/Flowers.png'), thumbnailSrc: graphThumb('flowers'), alt: 'Crochet flower product ad', radius: 66, width: 96, height: 128, seedX: 0.33, seedY: 0.14 },
-  { id: 'luffy', label: 'Straw Hat Keychain', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/Luffy.png'), thumbnailSrc: graphThumb('luffy'), alt: 'Straw hat crochet keychain ad', radius: 64, width: 92, height: 130, seedX: 0.43, seedY: 0.13 },
-  { id: 'backpack', label: 'Unpack The Adventure', kind: 'ad', cluster: 'products', src: `${SB}/images/e2c3dc6f-c11d-42f5-acbd-fe3ac62bf75d/1779955494894-0.png`, thumbnailSrc: graphThumb('backpack'), alt: 'Canvas travel backpack flatlay ad', radius: 62, width: 108, height: 108, seedX: 0.53, seedY: 0.12 },
-  { id: 'elevator', label: 'Steel Mirror Fit', kind: 'ad', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/elevator-mirror.jpeg'), thumbnailSrc: graphThumb('elevator'), alt: 'Streetwear elevator editorial', radius: 62, width: 96, height: 120, seedX: 0.86, seedY: 0.14 },
-  { id: 'rooftop', label: 'Rooftop Denim', kind: 'ad', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/rooftop-denim.jpeg'), thumbnailSrc: graphThumb('rooftop'), alt: 'Blue-hour rooftop denim campaign', radius: 64, width: 98, height: 122, seedX: 0.94, seedY: 0.18 },
-
-  // Middle flanks around the centered favicon
-  { id: 'fishes', label: 'Ocean Charms', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/Fishes.png'), thumbnailSrc: graphThumb('fishes'), alt: 'Crochet fish bag charm ad', radius: 60, width: 106, height: 106, seedX: 0.13, seedY: 0.01 },
-  { id: 'vid-boom', label: 'BOOM Energy Reel', kind: 'video', cluster: 'products', src: `${SB}/sections/video-349c0177-8763-44aa-b45c-0696e4e40e20-1786280981762.mp4`, previewSrc: graphVideoPreview('vid-boom'), poster: graphThumb('vid-boom'), alt: 'BOOM cotton candy energy drink video ad', radius: 108, width: 138, height: 242, seedX: 0.62, seedY: 0.44 },
-  { id: 'vid-otakawa', label: 'Otakawa Fragrances', kind: 'video', cluster: 'streetwear', src: `${SB}/sections/video-2e7a4df5-6bec-4c11-9f12-879d2e9d8abe-1786851132582.mp4`, previewSrc: graphVideoPreview('vid-otakawa'), poster: graphThumb('vid-otakawa'), alt: 'Otakawa Fragrances cinematic video ad', radius: 108, width: 176, height: 176, seedX: 0.81, seedY: 0.41 },
-  { id: 'vid-campfire-fit', label: 'Campfire Outerwear', kind: 'video', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/newsamp-motion-01.mp4'), previewSrc: graphVideoPreview('vid-campfire-fit'), poster: graphThumb('vid-campfire-fit'), alt: 'Outdoor activewear video beside a campfire', radius: 118, width: 148, height: 264, seedX: 0.39, seedY: 0.45 },
-  { id: 'vid-gymwear-fit', label: 'Gymwear Fit Check', kind: 'video', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/newsamp-motion-02.mp4'), previewSrc: graphVideoPreview('vid-gymwear-fit'), poster: graphThumb('vid-gymwear-fit'), alt: 'Gymwear fit check video in a training studio', radius: 118, width: 148, height: 264, seedX: 0.85, seedY: 0.28 },
-  { id: 'crosswalk', label: 'Crosswalk Stride', kind: 'ad', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/crosswalk-stride.jpeg'), thumbnailSrc: graphThumb('crosswalk'), alt: 'City crosswalk denim campaign', radius: 64, width: 98, height: 122, seedX: 0.95, seedY: 0.48 },
-
-  // Lower band — Crochet, Products, Skincare Video, Streetwear Reel & Denim
-  { id: 'patrick', label: 'Studio Plush', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/patrick.png'), thumbnailSrc: graphThumb('patrick'), alt: 'Crochet plush studio ad', radius: 62, width: 94, height: 125, seedX: 0.17, seedY: 0.98 },
-  { id: 'teddy', label: 'Mr Bean’s Teddy', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/teddy.png'), thumbnailSrc: graphThumb('teddy'), alt: 'Handmade crochet teddy ad', radius: 60, width: 96, height: 120, seedX: 0.41, seedY: 0.79 },
-  { id: 'boom', label: 'BOOM Static', kind: 'ad', cluster: 'products', src: `${SB}/sections/1786280969687.png`, thumbnailSrc: graphThumb('boom'), alt: 'BOOM cotton candy energy drink static ad', radius: 64, width: 84, height: 148, seedX: 0.49, seedY: 0.79 },
-  { id: 'creatine', label: 'Sparkling Creatine', kind: 'ad', cluster: 'products', src: siteMediaUrl('public/adsamples/sparkling-creatine.jpeg'), thumbnailSrc: graphThumb('creatine'), alt: 'Sparkling berry creatine splash ad', radius: 64, width: 82, height: 148, seedX: 0.56, seedY: 0.79 },
-  { id: 'vid-sleakco', label: 'SleakCo Skincare', kind: 'video', cluster: 'products', src: `${SB}/sections/video-0be94310-f109-44ac-a90a-ff02f5f8afc8-1786775058214.mp4`, previewSrc: graphVideoPreview('vid-sleakco'), poster: graphThumb('vid-sleakco'), alt: 'SleakCo Skincare UGC video ad', radius: 106, width: 154, height: 206, seedX: 0.66, seedY: 0.76 },
-  { id: 'concrete', label: 'Concrete Wash', kind: 'ad', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/concrete-denim.jpeg'), thumbnailSrc: graphThumb('concrete'), alt: 'Minimalist concrete wall denim flatlay', radius: 60, width: 94, height: 118, seedX: 0.82, seedY: 0.77 },
-  { id: 'vid-reel', label: 'Streetwear Reel', kind: 'video', cluster: 'streetwear', src: siteMediaUrl('public/WhatsApp Video 2026-12-27 at 13.26.53.mp4'), previewSrc: graphVideoPreview('vid-reel'), poster: graphThumb('vid-reel'), alt: 'Featured streetwear video reel', radius: 108, width: 146, height: 222, seedX: 0.90, seedY: 0.75 },
-  { id: 'vid-boots-lifestyle', label: 'Boots by the Ride', kind: 'video', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/newsamp-motion-03.mp4'), previewSrc: graphVideoPreview('vid-boots-lifestyle'), poster: graphThumb('vid-boots-lifestyle'), alt: 'Leather boots beside a car in a streetwear video', radius: 118, width: 148, height: 264, seedX: 0.95, seedY: 0.61 },
+const GROUP_ANCHORS: GroupAnchor[] = [
+  { id: 'crochet', title: 'Crochet', x: 29.5, y: 37.5 },
+  { id: 'streetwear', title: 'Streetwear', x: 70, y: 43.5 },
+  { id: 'products', title: 'Products', x: 45, y: 59.5 },
 ];
 
-const ALL_EDGES: GraphEdge[] = [
-  // Primary spokes from the glowing center favicon
-  { id: 'core-crochet', source: 'core', target: 'crochet', restLength: 170, strength: 0.025 },
-  { id: 'core-studio', source: 'core', target: 'studio', restLength: 185, strength: 0.022 },
-  { id: 'core-editorial', source: 'core', target: 'editorial', restLength: 235, strength: 0.018 },
-  { id: 'core-products', source: 'core', target: 'products', restLength: 225, strength: 0.022 },
-  { id: 'core-streetwear', source: 'core', target: 'streetwear', restLength: 295, strength: 0.02 },
-  { id: 'core-boom-v', source: 'core', target: 'vid-boom', restLength: 175, strength: 0.024 },
+/* All 19 creatives (12 static ads + 7 live muted videos) divided cleanly across 2 sets (10 + 9). */
+const CREATIVES: Creative[] = [
+  // Crochet (5 static)
+  { id: 'flowers', label: 'Bloom Crochet', kind: 'ad', group: 'crochet', src: siteMediaUrl('public/Flowers.png'), thumbnailSrc: graphThumb('flowers'), alt: 'Crochet flower product ad', ratio: 0.75 },
+  { id: 'fishes', label: 'Ocean Charms', kind: 'ad', group: 'crochet', src: siteMediaUrl('public/Fishes.png'), thumbnailSrc: graphThumb('fishes'), alt: 'Crochet fish bag charm ad', ratio: 1 },
+  { id: 'teddy', label: 'Mr Bean’s Teddy', kind: 'ad', group: 'crochet', src: siteMediaUrl('public/teddy.png'), thumbnailSrc: graphThumb('teddy'), alt: 'Handmade crochet teddy ad', ratio: 0.8 },
+  { id: 'luffy', label: 'Straw Hat Keychain', kind: 'ad', group: 'crochet', src: siteMediaUrl('public/Luffy.png'), thumbnailSrc: graphThumb('luffy'), alt: 'Straw hat crochet keychain ad', ratio: 0.706 },
+  { id: 'patrick', label: 'Studio Plush', kind: 'ad', group: 'crochet', src: siteMediaUrl('public/patrick.png'), thumbnailSrc: graphThumb('patrick'), alt: 'Crochet plush studio ad', ratio: 0.75 },
 
-  // Crochet links
-  { id: 'cr-flowers', source: 'crochet', target: 'flowers', restLength: 180, strength: 0.032 },
-  { id: 'cr-luffy', source: 'crochet', target: 'luffy', restLength: 175, strength: 0.032 },
-  { id: 'cr-fishes', source: 'crochet', target: 'fishes', restLength: 155, strength: 0.036 },
-  { id: 'cr-patrick', source: 'crochet', target: 'patrick', restLength: 360, strength: 0.012 },
+  // Streetwear (4 static + 4 videos)
+  { id: 'vid-campfire-fit', label: 'Campfire Outerwear', kind: 'video', group: 'streetwear', src: siteMediaUrl('public/adsamples/newsamp-motion-01.mp4'), previewSrc: graphVideoPreview('vid-campfire-fit'), poster: graphThumb('vid-campfire-fit'), alt: 'Outdoor activewear video beside a campfire', ratio: 0.5625 },
+  { id: 'vid-gymwear-fit', label: 'Gymwear Fit Check', kind: 'video', group: 'streetwear', src: siteMediaUrl('public/adsamples/newsamp-motion-02.mp4'), previewSrc: graphVideoPreview('vid-gymwear-fit'), poster: graphThumb('vid-gymwear-fit'), alt: 'Gymwear fit check video in a training studio', ratio: 0.5625 },
+  { id: 'rooftop', label: 'Rooftop Denim', kind: 'ad', group: 'streetwear', src: siteMediaUrl('public/adsamples/rooftop-denim.jpeg'), thumbnailSrc: graphThumb('rooftop'), alt: 'Blue-hour rooftop denim campaign', ratio: 0.805 },
+  { id: 'elevator', label: 'Steel Mirror Fit', kind: 'ad', group: 'streetwear', src: siteMediaUrl('public/adsamples/elevator-mirror.jpeg'), thumbnailSrc: graphThumb('elevator'), alt: 'Streetwear elevator editorial', ratio: 0.805 },
+  { id: 'crosswalk', label: 'Crosswalk Stride', kind: 'ad', group: 'streetwear', src: siteMediaUrl('public/adsamples/crosswalk-stride.jpeg'), thumbnailSrc: graphThumb('crosswalk'), alt: 'City crosswalk denim campaign', ratio: 0.805 },
+  { id: 'vid-reel', label: 'Streetwear Reel', kind: 'video', group: 'streetwear', src: siteMediaUrl('public/WhatsApp Video 2026-12-27 at 13.26.53.mp4'), previewSrc: graphVideoPreview('vid-reel'), poster: graphThumb('vid-reel'), alt: 'Featured streetwear video reel', ratio: 0.5625 },
+  { id: 'concrete', label: 'Concrete Wash', kind: 'ad', group: 'streetwear', src: siteMediaUrl('public/adsamples/concrete-denim.jpeg'), thumbnailSrc: graphThumb('concrete'), alt: 'Minimalist concrete wall denim flatlay', ratio: 0.805 },
+  { id: 'vid-boots-lifestyle', label: 'Boots by the Ride', kind: 'video', group: 'streetwear', src: siteMediaUrl('public/adsamples/newsamp-motion-03.mp4'), previewSrc: graphVideoPreview('vid-boots-lifestyle'), poster: graphThumb('vid-boots-lifestyle'), alt: 'Leather boots beside a car in a streetwear video', ratio: 0.5625 },
 
-  // Studio links
-  { id: 'st-fishes', source: 'studio', target: 'fishes', restLength: 175, strength: 0.022 },
-  { id: 'st-patrick', source: 'studio', target: 'patrick', restLength: 165, strength: 0.028 },
-  { id: 'st-teddy', source: 'studio', target: 'teddy', restLength: 155, strength: 0.028 },
-  { id: 'st-boom', source: 'studio', target: 'boom', restLength: 195, strength: 0.022 },
-
-  // Editorial links
-  { id: 'ed-luffy', source: 'editorial', target: 'luffy', restLength: 220, strength: 0.02 },
-  { id: 'ed-backpack', source: 'editorial', target: 'backpack', restLength: 125, strength: 0.032 },
-
-  // Products links
-  { id: 'pr-boom', source: 'products', target: 'boom', restLength: 210, strength: 0.026 },
-  { id: 'pr-boom-v', source: 'products', target: 'vid-boom', restLength: 165, strength: 0.032 },
-  { id: 'pr-creatine', source: 'products', target: 'creatine', restLength: 150, strength: 0.032 },
-  { id: 'pr-sleakco-v', source: 'products', target: 'vid-sleakco', restLength: 165, strength: 0.03 },
-
-  // Streetwear links
-  { id: 'sw-elevator', source: 'streetwear', target: 'elevator', restLength: 265, strength: 0.022 },
-  { id: 'sw-rooftop', source: 'streetwear', target: 'rooftop', restLength: 345, strength: 0.018 },
-  { id: 'sw-otakawa-v', source: 'streetwear', target: 'vid-otakawa', restLength: 155, strength: 0.034 },
-  { id: 'sw-campfire-v', source: 'streetwear', target: 'vid-campfire-fit', restLength: 300, strength: 0.02 },
-  { id: 'sw-gymwear-v', source: 'streetwear', target: 'vid-gymwear-fit', restLength: 210, strength: 0.026 },
-  { id: 'sw-boots-v', source: 'streetwear', target: 'vid-boots-lifestyle', restLength: 325, strength: 0.018 },
-  { id: 'sw-crosswalk', source: 'streetwear', target: 'crosswalk', restLength: 325, strength: 0.018 },
-  { id: 'sw-concrete', source: 'streetwear', target: 'concrete', restLength: 350, strength: 0.014 },
-
-  // Motion hub (connects video creatives together!)
-  { id: 'mo-otakawa-v', source: 'motion', target: 'vid-otakawa', restLength: 165, strength: 0.03 },
-  { id: 'mo-boom-v', source: 'motion', target: 'vid-boom', restLength: 280, strength: 0.014 },
-  { id: 'mo-sleakco-v', source: 'motion', target: 'vid-sleakco', restLength: 215, strength: 0.024 },
-  { id: 'mo-reel-v', source: 'motion', target: 'vid-reel', restLength: 200, strength: 0.028 },
+  // Products (3 static + 3 videos — includes Otakawa landscape bottle in the wide bottom anchor)
+  { id: 'vid-boom', label: 'BOOM Energy Reel', kind: 'video', group: 'products', src: `${SB}/sections/video-349c0177-8763-44aa-b45c-0696e4e40e20-1786280981762.mp4`, previewSrc: graphVideoPreview('vid-boom'), poster: graphThumb('vid-boom'), alt: 'BOOM cotton candy energy drink video ad', ratio: 0.5625 },
+  { id: 'vid-otakawa', label: 'Otakawa Fragrances', kind: 'video', group: 'products', src: `${SB}/sections/video-2e7a4df5-6bec-4c11-9f12-879d2e9d8abe-1786851132582.mp4`, previewSrc: graphVideoPreview('vid-otakawa'), poster: graphThumb('vid-otakawa'), alt: 'Otakawa Fragrances cinematic video ad', ratio: 1.7778 },
+  { id: 'boom', label: 'BOOM Static', kind: 'ad', group: 'products', src: `${SB}/sections/1786280969687.png`, thumbnailSrc: graphThumb('boom'), alt: 'BOOM cotton candy energy drink static ad', ratio: 0.568 },
+  { id: 'backpack', label: 'Unpack The Adventure', kind: 'ad', group: 'products', src: `${SB}/images/e2c3dc6f-c11d-42f5-acbd-fe3ac62bf75d/1779955494894-0.png`, thumbnailSrc: graphThumb('backpack'), alt: 'Canvas travel backpack flatlay ad', ratio: 1 },
+  { id: 'creatine', label: 'Sparkling Creatine', kind: 'ad', group: 'products', src: siteMediaUrl('public/adsamples/sparkling-creatine.jpeg'), thumbnailSrc: graphThumb('creatine'), alt: 'Sparkling berry creatine splash ad', ratio: 0.558 },
+  { id: 'vid-sleakco', label: 'SleakCo Skincare', kind: 'video', group: 'products', src: `${SB}/sections/video-0be94310-f109-44ac-a90a-ff02f5f8afc8-1786775058214.mp4`, previewSrc: graphVideoPreview('vid-sleakco'), poster: graphThumb('vid-sleakco'), alt: 'SleakCo Skincare UGC video ad', ratio: 0.5625 },
 ];
 
-const MODE_OPTIONS: { id: MediaMode; label: string; icon: 'all' | 'pics' | 'videos' }[] = [
-  { id: 'all', label: 'All', icon: 'all' },
-  { id: 'pics', label: 'All Pics', icon: 'pics' },
-  { id: 'videos', label: 'All Videos', icon: 'videos' },
+const CREATIVE_BY_ID = new Map(CREATIVES.map((item) => [item.id, item]));
+const GROUP_BY_ID = new Map(GROUP_ANCHORS.map((group) => [group.id, group]));
+
+const GRAPH_SETS: GraphSet[] = [
+  {
+    label: 'Set 01',
+    // 10 creatives: 3 Crochet + 4 Streetwear + 3 Products (4 videos, 6 static)
+    placements: [
+      { id: 'flowers', x: 12, y: 20.5, w: 19.2 },
+      { id: 'fishes', x: 34.5, y: 14, w: 16 },
+      { id: 'teddy', x: 9.5, y: 58, w: 18.2 },
+      { id: 'vid-campfire-fit', x: 54.5, y: 17.5, w: 12.5 },
+      { id: 'vid-gymwear-fit', x: 74, y: 18.5, w: 12.5 },
+      { id: 'rooftop', x: 90.5, y: 37.5, w: 16 },
+      { id: 'elevator', x: 87, y: 69, w: 16 },
+      { id: 'vid-boom', x: 27, y: 75.5, w: 13 },
+      { id: 'vid-otakawa', x: 47.5, y: 79, w: 24 },
+      { id: 'boom', x: 69, y: 73.5, w: 12.5 },
+    ],
+  },
+  {
+    label: 'Set 02',
+    // 9 creatives: 2 Crochet + 4 Streetwear + 3 Products (3 videos, 6 static)
+    placements: [
+      { id: 'luffy', x: 16, y: 18, w: 18.2 },
+      { id: 'patrick', x: 10.5, y: 58.5, w: 18.5 },
+      { id: 'crosswalk', x: 46.5, y: 16, w: 18.2 },
+      { id: 'vid-reel', x: 72, y: 18.5, w: 13.5 },
+      { id: 'concrete', x: 90.5, y: 39, w: 16.5 },
+      { id: 'vid-boots-lifestyle', x: 87.5, y: 70.5, w: 13.5 },
+      { id: 'backpack', x: 30.5, y: 76.5, w: 19 },
+      { id: 'creatine', x: 51.5, y: 76.7, w: 11.8 },
+      { id: 'vid-sleakco', x: 70.5, y: 73, w: 13 },
+    ],
+  },
 ];
 
-const CLUSTER_FILTERS = [
-  { id: 'all', label: 'All' },
-  { id: 'crochet', label: 'Crochet' },
-  { id: 'streetwear', label: 'Streetwear' },
-  { id: 'products', label: 'Products' },
-];
+const SET_BY_CREATIVE_ID = new Map<string, number>();
+GRAPH_SETS.forEach((set, idx) => {
+  set.placements.forEach((slot) => SET_BY_CREATIVE_ID.set(slot.id, idx));
+});
 
-const NODE_INDEX = new Map(ALL_NODES.map((node, index) => [node.id, index]));
-// Presentation tiers keep the existing simulation and node interactions intact.
-const FEATURED_NODE_IDS = new Set(['flowers', 'vid-boom', 'crosswalk', 'vid-reel']);
-const PERIPHERAL_NODE_IDS = new Set(['rooftop', 'patrick', 'concrete']);
+const SLOT_BY_CREATIVE_ID = new Map<string, SlotPlacement>();
+GRAPH_SETS.forEach((set) => {
+  set.placements.forEach((slot) => SLOT_BY_CREATIVE_ID.set(slot.id, slot));
+});
 
-function getNodeVisualScale(node: GraphNode): number {
-  if (node.kind === 'core') return 96 / node.width;
-  if (FEATURED_NODE_IDS.has(node.id)) return 1.15;
-  if (PERIPHERAL_NODE_IDS.has(node.id)) return 0.82;
-  return 1;
+function curvePath(ax: number, ay: number, bx: number, by: number): string {
+  const cx = (ax + bx) / 2 + (by - ay) * 0.07;
+  const cy = (ay + by) / 2 - (bx - ax) * 0.055;
+  return `M${ax} ${ay} Q${cx.toFixed(2)} ${cy.toFixed(2)} ${bx} ${by}`;
 }
 
-function getBoxEdgePoint(
-  from: SimNode,
-  to: SimNode,
-  width: number,
-  height: number,
-  scale: number,
-): [number, number] {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  if (Math.abs(dx) + Math.abs(dy) < 0.001) return [from.x, from.y];
-
-  const halfWidth = Math.max(0.5, width * scale * 0.5);
-  const halfHeight = Math.max(0.5, height * scale * 0.5);
-  const edgeFactor = Math.min(
-    1,
-    Math.abs(dx) > 0.001 ? halfWidth / Math.abs(dx) : Number.POSITIVE_INFINITY,
-    Math.abs(dy) > 0.001 ? halfHeight / Math.abs(dy) : Number.POSITIVE_INFINITY,
-  );
-  return [from.x + dx * edgeFactor, from.y + dy * edgeFactor];
+function padTwo(value: number): string {
+  return String(value).padStart(2, '0');
 }
 
-function buildAdjacency() {
-  const map = new Map<string, Set<string>>();
-  for (const node of ALL_NODES) map.set(node.id, new Set([node.id]));
-  for (const edge of ALL_EDGES) {
-    map.get(edge.source)?.add(edge.target);
-    map.get(edge.target)?.add(edge.source);
-  }
-  return map;
+function resolveSetItems(index: number) {
+  return GRAPH_SETS[index].placements
+    .map((slot) => {
+      const creative = CREATIVE_BY_ID.get(slot.id);
+      return creative ? { slot, creative } : null;
+    })
+    .filter((entry): entry is { slot: SlotPlacement; creative: Creative } => entry !== null);
 }
 
-const ADJACENCY = buildAdjacency();
-
-function MutedLoopVideo({
+function MutedVideo({
   src,
   poster,
   label,
-  onMeta,
+  paused,
+  registerRef,
 }: {
   src: string;
   poster?: string;
   label: string;
-  onMeta: (width: number, height: number) => void;
+  paused: boolean;
+  registerRef?: (el: HTMLVideoElement | null) => void;
 }) {
-  const ref = useRef<HTMLVideoElement>(null);
+  const localRef = useRef<HTMLVideoElement | null>(null);
+
+  const setRef = useCallback(
+    (el: HTMLVideoElement | null) => {
+      localRef.current = el;
+      registerRef?.(el);
+    },
+    [registerRef],
+  );
 
   useEffect(() => {
-    const video = ref.current;
+    const video = localRef.current;
     if (!video) return;
     video.defaultMuted = true;
     video.muted = true;
     video.volume = 0;
-    const p = video.play();
-    if (p) p.catch(() => { /* Autoplay may be blocked by browser policy. */ });
   }, [src]);
+
+  useEffect(() => {
+    const video = localRef.current;
+    if (!video) return;
+    if (paused) {
+      video.pause();
+    } else {
+      const promise = video.play();
+      if (promise) promise.catch(() => { /* Autoplay may be blocked by browser policy. */ });
+    }
+  }, [paused, src]);
 
   return (
     <video
-      ref={ref}
+      ref={setRef}
       src={src}
       poster={poster}
       muted
-      autoPlay
+      autoPlay={!paused}
       loop
       playsInline
       preload="metadata"
       draggable={false}
       aria-label={label}
-      onLoadedMetadata={(event) => {
-        const v = event.currentTarget;
-        if (v.videoWidth > 0 && v.videoHeight > 0) {
-          onMeta(v.videoWidth, v.videoHeight);
-        }
-      }}
     />
   );
 }
 
-const MOBILE_SEEDS: Record<string, [number, number]> = {
-  core: [0.50, 0.50],
-
-  // Hubs ringing the center favicon symmetrically
-  crochet: [0.27, 0.36],
-  editorial: [0.50, 0.25],
-  streetwear: [0.73, 0.36],
-  studio: [0.27, 0.65],
-  products: [0.50, 0.74],
-  motion: [0.73, 0.65],
-
-  // Top arc — Crochet, Products, Video, Streetwear
-  flowers: [0.11, 0.13],
-  luffy: [0.28, 0.11],
-  backpack: [0.44, 0.10],
-  elevator: [0.90, 0.14],
-
-  // Upper sides
-  fishes: [0.10, 0.35],
-  rooftop: [0.90, 0.34],
-
-  // Mid flanks
-  'vid-boom': [0.12, 0.54],
-  'vid-otakawa': [0.88, 0.53],
-  'vid-campfire-fit': [0.10, 0.47],
-  'vid-gymwear-fit': [0.90, 0.21],
-  'vid-boots-lifestyle': [0.90, 0.58],
-
-  // Lower sides
-  patrick: [0.10, 0.73],
-  crosswalk: [0.90, 0.72],
-
-  // Bottom arc
-  teddy: [0.13, 0.89],
-  boom: [0.27, 0.90],
-  creatine: [0.41, 0.90],
-  'vid-sleakco': [0.55, 0.90],
-  concrete: [0.81, 0.88],
-  'vid-reel': [0.89, 0.87],
-};
-
-function getNodeSeed(node: GraphNode, isDesktop: boolean): [number, number] {
-  if (!isDesktop && MOBILE_SEEDS[node.id]) {
-    return MOBILE_SEEDS[node.id];
-  }
-  return [node.seedX, node.seedY];
-}
-
-function seedSimulation(width: number, height: number, isDesktop: boolean): SimNode[] {
-  return ALL_NODES.map((node, index) => {
-    const [sx, sy] = getNodeSeed(node, isDesktop);
-    return {
-      x: sx * width,
-      y: sy * height,
-      vx: 0,
-      vy: 0,
-      fx: 0,
-      fy: 0,
-      dragging: false,
-      phase: index * 1.13,
-    };
-  });
-}
-
-function stepPhysics(
-  sim: SimNode[],
-  dims: Map<string, BoxDim>,
-  width: number,
-  height: number,
-  scale: number,
-  timeSec: number,
-  ambient: boolean,
-  isDesktop: boolean,
-  pointer: { x: number; y: number; active: boolean },
-  cameraZoomed: boolean,
-) {
-  const cx = width * (isDesktop ? 0.56 : 0.5);
-  const cy = isDesktop ? height * 0.46 : height * 0.5;
-  const count = ALL_NODES.length;
-
-  for (let i = 0; i < count; i += 1) {
-    sim[i].fx = 0;
-    sim[i].fy = 0;
-  }
-
-  for (let i = 0; i < count; i += 1) {
-    const a = sim[i];
-    const nodeA = ALL_NODES[i];
-    if (nodeA.kind === 'core') continue;
-    const dimA = dims.get(nodeA.id);
-    const radA = dimA ? dimA.radius : nodeA.radius;
-    for (let j = i + 1; j < count; j += 1) {
-      const b = sim[j];
-      const nodeB = ALL_NODES[j];
-      if (nodeB.kind === 'core') continue;
-      const dimB = dims.get(nodeB.id);
-      const radB = dimB ? dimB.radius : nodeB.radius;
-      let dx = b.x - a.x;
-      let dy = b.y - a.y;
-      let distSq = dx * dx + dy * dy;
-      if (distSq < 1) {
-        dx = 0.5;
-        dy = -0.5;
-        distSq = 0.5;
-      }
-      const dist = Math.sqrt(distSq);
-      const minGap = (radA + radB) * scale * 0.9 + 8;
-      const force = dist < minGap
-        ? (minGap - dist) * 0.24
-        : (1450 * scale * scale) / distSq;
-      const nx = dx / dist;
-      const ny = dy / dist;
-      a.fx -= nx * force;
-      a.fy -= ny * force;
-      b.fx += nx * force;
-      b.fy += ny * force;
-    }
-  }
-
-  const coreClearance = 70 * scale;
-  for (let i = 0; i < count; i += 1) {
-    const node = ALL_NODES[i];
-    if (node.kind === 'core') continue;
-    const s = sim[i];
-    const rad = dims.get(node.id)?.radius ?? node.radius;
-    const dx = s.x - cx;
-    const dy = s.y - cy;
-    const dist = Math.max(1, Math.hypot(dx, dy));
-    const minDist = coreClearance + (rad * scale * 0.72);
-    if (dist < minDist) {
-      const push = (minDist - dist) * 0.28;
-      s.fx += (dx / dist) * push;
-      s.fy += (dy / dist) * push;
-    }
-  }
-
-  for (const edge of ALL_EDGES) {
-    const si = NODE_INDEX.get(edge.source);
-    const ti = NODE_INDEX.get(edge.target);
-    if (si === undefined || ti === undefined) continue;
-    const nodeA = ALL_NODES[si];
-    const nodeB = ALL_NODES[ti];
-    const a = sim[si];
-    const b = sim[ti];
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const dist = Math.max(1, Math.hypot(dx, dy));
-    const targetLen = edge.restLength * scale;
-    const pull = (dist - targetLen) * edge.strength * 0.76;
-    const nx = dx / dist;
-    const ny = dy / dist;
-    if (nodeA.kind !== 'core') {
-      a.fx += nx * pull;
-      a.fy += ny * pull;
-    }
-    if (nodeB.kind !== 'core') {
-      b.fx -= nx * pull;
-      b.fy -= ny * pull;
-    }
-  }
-
-  const driftFactor = cameraZoomed ? 0.22 : 1;
-
-  for (let i = 0; i < count; i += 1) {
-    const s = sim[i];
-    const node = ALL_NODES[i];
-    if (node.kind === 'core') {
-      const targetX = cx + (pointer.active && !cameraZoomed ? (pointer.x - cx) * 0.02 : 0);
-      const targetY = cy + (pointer.active && !cameraZoomed ? (pointer.y - cy) * 0.02 : 0);
-      s.x += (targetX - s.x) * 0.12;
-      s.y += (targetY - s.y) * 0.12;
-      s.vx = 0;
-      s.vy = 0;
-      continue;
-    }
-
-    const [seedX, seedY] = getNodeSeed(node, isDesktop);
-    const driftAmpX = ambient ? (node.kind === 'ad' || node.kind === 'video' ? (isDesktop ? 22 : 9) : (isDesktop ? 14 : 6)) * scale * driftFactor : 0;
-    const driftAmpY = ambient ? (node.kind === 'ad' || node.kind === 'video' ? (isDesktop ? 19 : 8) : (isDesktop ? 12 : 5)) * scale * driftFactor : 0;
-    const freqX = 0.54 + (i % 4) * 0.09;
-    const freqY = 0.43 + (i % 5) * 0.08;
-    const orbitX = Math.sin(timeSec * freqX + s.phase) * driftAmpX
-      + Math.cos(timeSec * 0.26 + s.phase * 1.5) * driftAmpX * 0.35;
-    const orbitY = Math.cos(timeSec * freqY + s.phase * 1.15) * driftAmpY
-      + Math.sin(timeSec * 0.3 + s.phase * 0.85) * driftAmpY * 0.35;
-
-    const homeX = seedX * width + orbitX;
-    const homeY = seedY * height + orbitY;
-    const homeStrength = node.kind === 'ad' || node.kind === 'video' ? (isDesktop ? 0.032 : 0.055) : (isDesktop ? 0.028 : 0.045);
-    s.fx += (homeX - s.x) * homeStrength;
-    s.fy += (homeY - s.y) * homeStrength;
-
-    if (pointer.active && !s.dragging && !cameraZoomed) {
-      const pdx = s.x - pointer.x;
-      const pdy = s.y - pointer.y;
-      const pDist = Math.hypot(pdx, pdy);
-      const influence = 175 * scale;
-      if (pDist > 42 && pDist < influence) {
-        const push = ((influence - pDist) / influence) * 0.95;
-        s.fx += (pdx / pDist) * push;
-        s.fy += (pdy / pDist) * push;
-      }
-    }
-
-  }
-
-  const hudSafeBottom = isDesktop ? Math.round(62 * scale) : 14;
-  for (let i = 0; i < count; i += 1) {
-    const s = sim[i];
-    const node = ALL_NODES[i];
-    if (node.kind === 'core' || s.dragging) {
-      s.vx = 0;
-      s.vy = 0;
-      continue;
-    }
-
-    s.vx = (s.vx + s.fx) * 0.84;
-    s.vy = (s.vy + s.fy) * 0.84;
-
-    const maxSpeed = 12;
-    const speed = Math.hypot(s.vx, s.vy);
-    if (speed > maxSpeed) {
-      s.vx = (s.vx / speed) * maxSpeed;
-      s.vy = (s.vy / speed) * maxSpeed;
-    }
-
-    s.x += s.vx;
-    s.y += s.vy;
-
-    const dim = dims.get(node.id);
-    const padX = ((dim?.width ?? node.width) * scale) * 0.5 + 8 * scale;
-    const padY = ((dim?.height ?? node.height) * scale) * 0.5 + 8 * scale;
-    if (s.x < padX) { s.x = padX; s.vx *= -0.45; }
-    if (s.x > width - padX) { s.x = width - padX; s.vx *= -0.45; }
-    if (s.y < padY) { s.y = padY; s.vy *= -0.45; }
-    if (s.y > height - padY - hudSafeBottom) {
-      s.y = height - padY - hudSafeBottom;
-      s.vy *= -0.45;
-    }
-  }
-}
-
 export default function HeroGraph({ children }: { children?: ReactNode }) {
-  const [mediaMode, setMediaMode] = useState<MediaMode>('all');
+  const [setIndex, setSetIndex] = useState(0);
+  const [phase, setPhase] = useState<TransitionPhase>('idle');
+  const [pulseCount, setPulseCount] = useState(0);
+  const [transitionKey, setTransitionKey] = useState(0);
+  const [hoveredGroup, setHoveredGroup] = useState<GroupId | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [pinnedGroup, setPinnedGroup] = useState<GroupId | null>(null);
   const [zoomNodeId, setZoomNodeId] = useState<string | null>(null);
-  const [activeCluster, setActiveCluster] = useState<string>('all');
   const [selectedMediaId, setSelectedMediaId] = useState<string | null>(null);
   const [videoMuted, setVideoMuted] = useState(true);
   const [videoPaused, setVideoPaused] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
-  const [naturalBoxes, setNaturalBoxes] = useState<Record<string, BoxDim>>({});
+  const [pageHidden, setPageHidden] = useState(() => (typeof document !== 'undefined' ? document.hidden : false));
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
+  const galleryRef = useRef<HTMLElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
-  const nodeRefs = useRef<(HTMLElement | null)[]>([]);
-  const selectedMediaIdRef = useRef<string | null>(null);
-  const edgeRefs = useRef<(SVGLineElement | null)[]>([]);
-  const simRef = useRef<SimNode[]>([]);
-  const dimsRef = useRef<Map<string, BoxDim>>(new Map());
-  const cameraStateRef = useRef<CameraState>({ tx: 0, ty: 0, zoom: 1 });
+  const videoElsRef = useRef<Map<string, HTMLVideoElement>>(new Map());
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  // Camera and transition timers stored in refs so updates stay 60fps and StrictMode-safe.
+  const camRef = useRef<CameraState>({ tx: 0, ty: 0, zoom: 1 });
   const zoomNodeIdRef = useRef<string | null>(null);
-  const zoomTargetRef = useRef<{ screenX: number; screenY: number } | null>(null);
+  const selectedIdRef = useRef<string | null>(null);
+  const zoomAnchorRef = useRef<{ x: number; y: number } | null>(null);
   const lastZoomOutRef = useRef<{ id: string; at: number } | null>(null);
-  const pointerRef = useRef({ x: 0, y: 0, active: false });
-  const sizeRef = useRef<{
-    width: number;
-    height: number;
-    scale: number;
-    isDesktop: boolean;
-  }>({ width: 1440, height: 820, scale: 1, isDesktop: true });
-  const dragRef = useRef<{
-    index: number;
-    pointerId: number;
-    startX: number;
-    startY: number;
-    offsetX: number;
-    offsetY: number;
-    moved: boolean;
-    lastX: number;
-    lastY: number;
-  } | null>(null);
+  const rafRef = useRef<number>(0);
+  const phaseRef = useRef<TransitionPhase>('idle');
+  const setIndexRef = useRef<number>(0);
+  const pendingSetRef = useRef<number | null>(null);
+  const phaseTimerRef = useRef<number>(0);
+  const reducedMotionRef = useRef<boolean>(false);
 
   useEffect(() => {
     zoomNodeIdRef.current = zoomNodeId;
   }, [zoomNodeId]);
 
   useEffect(() => {
-    const map = new Map<string, BoxDim>();
-    for (const node of ALL_NODES) {
-      map.set(node.id, naturalBoxes[node.id] ?? { width: node.width, height: node.height, radius: node.radius });
-    }
-    dimsRef.current = map;
-  }, [naturalBoxes]);
-
-  const registerNaturalSize = useCallback((id: string, kind: NodeKind, nw: number, nh: number) => {
-    const box = kind === 'video'
-      ? fitAspectBox(nw, nh, 31500, 264)
-      : fitAspectBox(nw, nh, 11800, 152);
-    setNaturalBoxes((prev) => {
-      const existing = prev[id];
-      if (existing && existing.width === box.width && existing.height === box.height) return prev;
-      return { ...prev, [id]: box };
-    });
-  }, []);
-
-  const mediaItems = useMemo(
-    () => ALL_NODES.filter((node) => {
-      if (mediaMode === 'pics') return node.kind === 'ad';
-      if (mediaMode === 'videos') return node.kind === 'video';
-      return node.kind === 'ad' || node.kind === 'video';
-    }),
-    [mediaMode],
-  );
-
-  const activeItem = selectedMediaId ? ALL_NODES[NODE_INDEX.get(selectedMediaId) ?? -1] : null;
-
-  const getActiveVideo = () => {
-    const index = selectedMediaId ? NODE_INDEX.get(selectedMediaId) : undefined;
-    return index === undefined ? null : nodeRefs.current[index]?.querySelector('video') ?? null;
-  };
-
-  const picCount = useMemo(() => ALL_NODES.filter((n) => n.kind === 'ad').length, []);
-  const videoCount = useMemo(() => ALL_NODES.filter((n) => n.kind === 'video').length, []);
-
-  const syncDom = useCallback(() => {
-    const sim = simRef.current;
-    if (sim.length !== ALL_NODES.length) return;
-    const graphScale = sizeRef.current.scale;
-
-    for (let i = 0; i < ALL_NODES.length; i += 1) {
-      const el = nodeRefs.current[i];
-      if (!el) continue;
-      el.style.transform = `translate3d(${sim[i].x.toFixed(1)}px, ${sim[i].y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-    }
-
-    for (let i = 0; i < ALL_EDGES.length; i += 1) {
-      const line = edgeRefs.current[i];
-      if (!line) continue;
-      const edge = ALL_EDGES[i];
-      const si = NODE_INDEX.get(edge.source);
-      const ti = NODE_INDEX.get(edge.target);
-      if (si === undefined || ti === undefined) continue;
-      const sourceNode = ALL_NODES[si];
-      const targetNode = ALL_NODES[ti];
-      const sourceDim = dimsRef.current.get(sourceNode.id) ?? sourceNode;
-      const targetDim = dimsRef.current.get(targetNode.id) ?? targetNode;
-      const sourceScale = graphScale * getNodeVisualScale(sourceNode);
-      const targetScale = graphScale * getNodeVisualScale(targetNode);
-      const [x1, y1] = getBoxEdgePoint(sim[si], sim[ti], sourceDim.width, sourceDim.height, sourceScale);
-      const [x2, y2] = getBoxEdgePoint(sim[ti], sim[si], targetDim.width, targetDim.height, targetScale);
-      line.setAttribute('x1', x1.toFixed(1));
-      line.setAttribute('y1', y1.toFixed(1));
-      line.setAttribute('x2', x2.toFixed(1));
-      line.setAttribute('y2', y2.toFixed(1));
-    }
-  }, []);
-
-  const applyCamera = useCallback((instant = false) => {
-    const cameraEl = cameraRef.current;
-    if (!cameraEl) return;
-
-    const { width, height, scale, isDesktop } = sizeRef.current;
-    const sim = simRef.current;
-    const selectedId = selectedMediaIdRef.current;
-    const focusId = selectedId ?? zoomNodeIdRef.current;
-    let targetZoom = 1;
-    let targetTx = 0;
-    let targetTy = 0;
-
-    if (focusId) {
-      const fi = NODE_INDEX.get(focusId);
-      const node = fi !== undefined ? ALL_NODES[fi] : undefined;
-      if (fi !== undefined && node && sim[fi]) {
-        const dim = dimsRef.current.get(focusId);
-        if (selectedId) {
-          const cardWidth = (dim?.width ?? node.width) * scale;
-          const cardHeight = (dim?.height ?? node.height) * scale;
-          targetZoom = Math.max(1.3, Math.min(5.5, Math.min(width * 0.78, 560) / cardWidth, height * 0.66 / cardHeight));
-          targetTx = width * 0.5 - sim[fi].x * targetZoom;
-          targetTy = height * 0.5 - sim[fi].y * targetZoom;
-        } else {
-        targetZoom = isDesktop ? 1.54 : 1.3;
-        // Zoom directly around the hovered node's own screen anchor so the card stays pinned
-        // under the cursor (zero jitter/ping-pong!), clamped only to keep it cleanly on screen.
-        const anchor = zoomTargetRef.current;
-        const desiredX = anchor ? anchor.screenX : sim[fi].x;
-        const desiredY = anchor ? anchor.screenY : sim[fi].y;
-        const halfW = ((dim?.width ?? node.width) * scale * targetZoom) * 0.5 + 24;
-        const halfH = ((dim?.height ?? node.height) * scale * targetZoom) * 0.5 + 24;
-        const minX = halfW;
-        const maxX = Math.max(minX, width - halfW);
-        const minY = halfH;
-        const maxY = Math.max(minY, height - 66 * scale - halfH);
-        const screenX = Math.min(maxX, Math.max(minX, desiredX));
-        const screenY = Math.min(maxY, Math.max(minY, desiredY));
-        targetTx = screenX - sim[fi].x * targetZoom;
-        targetTy = screenY - sim[fi].y * targetZoom;
-        }
-      }
-    }
-
-    const cam = cameraStateRef.current;
-    const ease = instant ? 1 : 0.095;
-    cam.zoom += (targetZoom - cam.zoom) * ease;
-    cam.tx += (targetTx - cam.tx) * ease;
-    cam.ty += (targetTy - cam.ty) * ease;
-
-    cameraEl.style.setProperty('--graph-camera-zoom', cam.zoom.toFixed(4));
-    cameraEl.style.setProperty('--graph-camera-inverse-zoom', (1 / cam.zoom).toFixed(4));
-    cameraEl.style.transform = `translate3d(${cam.tx.toFixed(2)}px, ${cam.ty.toFixed(2)}px, 0) scale(${cam.zoom.toFixed(4)})`;
-  }, []);
+    selectedIdRef.current = selectedMediaId;
+  }, [selectedMediaId]);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) applyCamera(true);
-  }, [selectedMediaId, zoomNodeId, applyCamera]);
+    phaseRef.current = phase;
+  }, [phase]);
 
-  const resetGraph = useCallback((reduced = false) => {
-    const { width, height, scale, isDesktop } = sizeRef.current;
-    const sim = seedSimulation(width, height, isDesktop);
-    const warmup = reduced ? 240 : 180;
-    const idlePointer = { x: 0, y: 0, active: false };
-    for (let step = 0; step < warmup; step += 1) {
-      stepPhysics(sim, dimsRef.current, width, height, scale, 0, false, isDesktop, idlePointer, false);
-    }
-    simRef.current = sim;
-    zoomNodeIdRef.current = null;
-    selectedMediaIdRef.current = null;
-    zoomTargetRef.current = null;
-    setZoomNodeId(null);
-    setSelectedMediaId(null);
-    setHoveredId(null);
-    cameraStateRef.current = { tx: 0, ty: 0, zoom: 1 };
-    if (cameraRef.current) {
-      cameraRef.current.style.setProperty('--graph-camera-zoom', '1');
-      cameraRef.current.style.setProperty('--graph-camera-inverse-zoom', '1');
-      cameraRef.current.style.transform = 'translate3d(0px, 0px, 0) scale(1)';
-    }
-    syncDom();
-  }, [syncDom]);
+  useEffect(() => {
+    setIndexRef.current = setIndex;
+  }, [setIndex]);
 
-  useLayoutEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
+  useEffect(() => {
+    reducedMotionRef.current = reducedMotion;
+  }, [reducedMotion]);
 
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let rafId = 0;
-    let inView = true;
-    let lastMobileFrameAt = 0;
-
-    const measure = () => {
-      const rect = stage.getBoundingClientRect();
-      const width = Math.max(280, rect.width);
-      const height = Math.max(360, rect.height);
-      const isDesktop = window.innerWidth > 900;
-      const scale = isDesktop
-        ? Math.min(2.6, Math.max(0.68, Math.min(width / 1560, height / 810)))
-        : Math.min(0.68, Math.max(0.39, Math.min(width / 760, height / 800)));
-
-      sizeRef.current = { width, height, scale, isDesktop };
-      stage.style.setProperty('--graph-scale', scale.toFixed(3));
-    };
-
-    nodeRefs.current.length = ALL_NODES.length;
-    edgeRefs.current.length = ALL_EDGES.length;
-    measure();
-    resetGraph(motion.matches);
-
-    const tick = (now: number) => {
-      rafId = 0;
-      if (!inView) return;
-      if (motion.matches) {
-        applyCamera(true);
-        return;
-      }
-      if (!sizeRef.current.isDesktop && now - lastMobileFrameAt < 1000 / 30) {
-        rafId = window.requestAnimationFrame(tick);
-        return;
-      }
-      lastMobileFrameAt = now;
-      const { width, height, scale, isDesktop } = sizeRef.current;
-      const nowSec = now / 1000;
-      stepPhysics(
-        simRef.current, dimsRef.current,
-        width, height, scale, nowSec, true, isDesktop,
-        pointerRef.current, zoomNodeIdRef.current !== null || selectedMediaIdRef.current !== null,
-      );
-      syncDom();
-      applyCamera(false);
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    const start = () => {
-      if (motion.matches) {
-        applyCamera(true);
-        return;
-      }
-      if (!rafId && inView) rafId = window.requestAnimationFrame(tick);
-    };
-
-    const resizeObserver = new ResizeObserver(() => {
-      const prevW = sizeRef.current.width;
-      const prevH = sizeRef.current.height;
-      measure();
-      const { width, height, scale, isDesktop } = sizeRef.current;
-      if (prevW > 0 && prevH > 0 && simRef.current.length === ALL_NODES.length) {
-        const rx = width / prevW;
-        const ry = height / prevH;
-        for (const s of simRef.current) {
-          s.x *= rx;
-          s.y *= ry;
-        }
-        const idlePointer = { x: 0, y: 0, active: false };
-        for (let step = 0; step < 50; step += 1) {
-          stepPhysics(simRef.current, dimsRef.current, width, height, scale, 0, false, isDesktop, idlePointer, false);
-        }
-        syncDom();
-      } else {
-        resetGraph(motion.matches);
-      }
-      start();
-    });
-
-    const intersectionObserver = new IntersectionObserver(
-      (entries) => {
-        inView = entries.some((entry) => entry.isIntersecting);
-        if (inView) start();
-      },
-      { rootMargin: '80px 0px' },
-    );
-
-    resizeObserver.observe(stage);
-    intersectionObserver.observe(stage);
-    motion.addEventListener('change', start);
-    start();
-
-    return () => {
-      resizeObserver.disconnect();
-      intersectionObserver.disconnect();
-      motion.removeEventListener('change', start);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [resetGraph, syncDom, applyCamera]);
-
+  const activeItems = useMemo(() => resolveSetItems(setIndex), [setIndex]);
+  const activeItem = selectedMediaId ? CREATIVE_BY_ID.get(selectedMediaId) ?? null : null;
+  const activeGroup = activeItem
+    ? activeItem.group
+    : hoveredGroup ?? pinnedGroup;
   const activeFocusId = selectedMediaId ?? zoomNodeId ?? hoveredId;
+  const isCameraZoomed = zoomNodeId !== null || selectedMediaId !== null;
+  const isInspecting = selectedMediaId !== null;
+  const isAutoPaused =
+    reducedMotion
+    || pageHidden
+    || phase !== 'idle'
+    || isInspecting
+    || zoomNodeId !== null
+    || hoveredGroup !== null
+    || hoveredId !== null
+    || pinnedGroup !== null;
 
-  const matchesFilters = useCallback((node: GraphNode) => {
-    if (node.kind === 'core') return true;
-    if (mediaMode === 'pics' && node.kind === 'video') return false;
-    if (mediaMode === 'videos' && node.kind === 'ad') return false;
-    if (activeCluster === 'all') return true;
-    if (node.kind === 'ad' || node.kind === 'video') return node.cluster === activeCluster;
-    if (node.kind === 'hub') return node.cluster === activeCluster;
-    // Style hubs stay lit if they connect to any visible matching node
-    const neighbors = ADJACENCY.get(node.id);
-    if (!neighbors) return false;
-    for (const id of neighbors) {
-      const ni = NODE_INDEX.get(id);
-      if (ni === undefined) continue;
-      const nb = ALL_NODES[ni];
-      if (nb.cluster === activeCluster) {
-        if (mediaMode === 'pics' && nb.kind === 'video') continue;
-        if (mediaMode === 'videos' && nb.kind === 'ad') continue;
-        return true;
+  const getActiveVideo = () => (selectedMediaId ? videoElsRef.current.get(selectedMediaId) ?? null : null);
+
+  const clearPhaseTimer = useCallback(() => {
+    if (phaseTimerRef.current) {
+      window.clearTimeout(phaseTimerRef.current);
+      phaseTimerRef.current = 0;
+    }
+  }, []);
+
+  const computeCameraTarget = useCallback(() => {
+    const stage = stageRef.current;
+    const gallery = galleryRef.current;
+    const frame = frameRef.current;
+    if (!stage || !gallery || !frame) {
+      return { tx: 0, ty: 0, zoom: 1 };
+    }
+
+    const selectedId = selectedIdRef.current;
+    const focusId = selectedId ?? zoomNodeIdRef.current;
+    if (!focusId) {
+      return { tx: 0, ty: 0, zoom: 1 };
+    }
+
+    const slot = SLOT_BY_CREATIVE_ID.get(focusId);
+    const creative = CREATIVE_BY_ID.get(focusId);
+    if (!slot || !creative) {
+      return { tx: 0, ty: 0, zoom: 1 };
+    }
+
+    const isDesktop = window.innerWidth > 900;
+    const stageRect = stage.getBoundingClientRect();
+    const galleryRect = gallery.getBoundingClientRect();
+    const frameRect = frame.getBoundingClientRect();
+    const mapW = frameRect.width;
+    const mapH = frameRect.height;
+    if (mapW <= 0 || mapH <= 0) {
+      return { tx: 0, ty: 0, zoom: 1 };
+    }
+
+    const nx = (slot.x / 100) * mapW;
+    const ny = (slot.y / 100) * mapH;
+    const cardW = (slot.w / 100) * mapW;
+    const cardH = cardW / creative.ratio;
+
+    if (selectedId) {
+      const availW = isDesktop ? Math.min(stageRect.width * 0.78, 660) : stageRect.width * 0.88;
+      const availH = isDesktop ? stageRect.height * 0.72 : Math.max(240, galleryRect.height * 0.88);
+      const targetZoom = Math.max(1.25, Math.min(5.2, availW / cardW, availH / cardH));
+      const targetRect = isDesktop ? stageRect : galleryRect;
+      const centerInFrameX = (targetRect.left + targetRect.width * 0.5) - frameRect.left;
+      const centerInFrameY = (targetRect.top + targetRect.height * 0.5 + (isDesktop ? 22 : -8)) - frameRect.top;
+      return {
+        tx: centerInFrameX - nx * targetZoom,
+        ty: centerInFrameY - ny * targetZoom,
+        zoom: targetZoom,
+      };
+    }
+
+    // Hover zoom: keep the hovered card pinned near its enter anchor, clamped inside the gallery.
+    const targetZoom = isDesktop ? 1.54 : 1.28;
+    const anchor = zoomAnchorRef.current;
+    const desiredX = anchor ? anchor.x : nx;
+    const desiredY = anchor ? anchor.y : ny;
+    const pad = isDesktop ? 24 : 12;
+    const galLeft = galleryRect.left - frameRect.left;
+    const galRight = galleryRect.right - frameRect.left;
+    const galTop = galleryRect.top - frameRect.top;
+    const galBottom = galleryRect.bottom - frameRect.top - (isDesktop ? 56 : 12);
+    const halfW = (cardW * targetZoom) * 0.5 + pad;
+    const halfH = (cardH * targetZoom) * 0.5 + pad;
+
+    const screenX = halfW * 2 > galRight - galLeft
+      ? (galLeft + galRight) * 0.5
+      : Math.min(galRight - halfW, Math.max(galLeft + halfW, desiredX));
+    const screenY = halfH * 2 > galBottom - galTop
+      ? (galTop + galBottom) * 0.5
+      : Math.min(galBottom - halfH, Math.max(galTop + halfH, desiredY));
+
+    return {
+      tx: screenX - nx * targetZoom,
+      ty: screenY - ny * targetZoom,
+      zoom: targetZoom,
+    };
+  }, []);
+
+  const writeCameraTransform = useCallback((cam: CameraState) => {
+    const el = cameraRef.current;
+    if (!el) return;
+    el.style.setProperty('--fg-cam-zoom', cam.zoom.toFixed(4));
+    el.style.setProperty('--fg-cam-inv-zoom', (1 / cam.zoom).toFixed(4));
+    el.style.transform = `translate3d(${cam.tx.toFixed(2)}px, ${cam.ty.toFixed(2)}px, 0) scale(${cam.zoom.toFixed(4)})`;
+  }, []);
+
+  const startCameraLoop = useCallback(() => {
+    if (rafRef.current) return;
+
+    const step = () => {
+      // Clear rafRef before computing/scheduling so StrictMode unmounts never wedge the loop.
+      rafRef.current = 0;
+      const target = computeCameraTarget();
+      const cam = camRef.current;
+      const ease = reducedMotionRef.current ? 1 : 0.12;
+
+      cam.zoom += (target.zoom - cam.zoom) * ease;
+      cam.tx += (target.tx - cam.tx) * ease;
+      cam.ty += (target.ty - cam.ty) * ease;
+
+      const settled =
+        Math.abs(target.zoom - cam.zoom) < 0.001
+        && Math.abs(target.tx - cam.tx) < 0.15
+        && Math.abs(target.ty - cam.ty) < 0.15;
+
+      if (settled) {
+        cam.zoom = target.zoom;
+        cam.tx = target.tx;
+        cam.ty = target.ty;
       }
-    }
-    return false;
-  }, [mediaMode, activeCluster]);
 
-  const highlightedNodes = useMemo(() => {
-    if (activeFocusId) return ADJACENCY.get(activeFocusId) ?? new Set([activeFocusId]);
-    if (mediaMode === 'all' && activeCluster === 'all') return null;
+      writeCameraTransform(cam);
 
-    const set = new Set<string>();
-    for (const node of ALL_NODES) {
-      if (matchesFilters(node)) set.add(node.id);
-    }
-    return set;
-  }, [activeFocusId, mediaMode, activeCluster, matchesFilters]);
+      if (!settled) {
+        rafRef.current = window.requestAnimationFrame(step);
+      }
+    };
+
+    rafRef.current = window.requestAnimationFrame(step);
+  }, [computeCameraTarget, writeCameraTransform]);
+
+  useEffect(() => {
+    startCameraLoop();
+  }, [zoomNodeId, selectedMediaId, setIndex, reducedMotion, startCameraLoop]);
+
+  useEffect(() => {
+    const onResize = () => startCameraLoop();
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      if (rafRef.current) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+      clearPhaseTimer();
+    };
+  }, [startCameraLoop, clearPhaseTimer]);
+
+  useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncMotion = () => setReducedMotion(motion.matches);
+    const syncVisibility = () => setPageHidden(document.hidden);
+    syncMotion();
+    syncVisibility();
+    motion.addEventListener('change', syncMotion);
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => {
+      motion.removeEventListener('change', syncMotion);
+      document.removeEventListener('visibilitychange', syncVisibility);
+    };
+  }, []);
+
+  const transitionToSet = useCallback(
+    (nextIndex: number) => {
+      if (selectedIdRef.current) return;
+
+      if (reducedMotionRef.current) {
+        clearPhaseTimer();
+        pendingSetRef.current = null;
+        if (nextIndex !== setIndexRef.current) {
+          setIndexRef.current = nextIndex;
+          setSetIndex(nextIndex);
+        }
+        phaseRef.current = 'idle';
+        setPhase('idle');
+        setTransitionKey((k) => k + 1);
+        return;
+      }
+
+      // If already collapsing into the CK logo, just retarget what emerges next.
+      if (phaseRef.current === 'collapsing') {
+        pendingSetRef.current = nextIndex;
+        return;
+      }
+
+      if (nextIndex === setIndexRef.current && phaseRef.current === 'idle') return;
+
+      clearPhaseTimer();
+      pendingSetRef.current = nextIndex;
+      phaseRef.current = 'collapsing';
+      setPhase('collapsing');
+
+      phaseTimerRef.current = window.setTimeout(() => {
+        const targetIndex = pendingSetRef.current ?? ((setIndexRef.current + 1) % GRAPH_SETS.length);
+        pendingSetRef.current = null;
+        setIndexRef.current = targetIndex;
+        setSetIndex(targetIndex);
+        phaseRef.current = 'emerging';
+        setPhase('emerging');
+        setPulseCount((c) => c + 1);
+
+        phaseTimerRef.current = window.setTimeout(() => {
+          phaseTimerRef.current = 0;
+          phaseRef.current = 'idle';
+          setPhase('idle');
+          setTransitionKey((k) => k + 1);
+        }, EMERGE_MS);
+      }, COLLAPSE_MS);
+    },
+    [clearPhaseTimer],
+  );
 
   const releaseZoom = useCallback((nodeId?: string) => {
     const id = nodeId ?? zoomNodeIdRef.current;
     if (id) lastZoomOutRef.current = { id, at: performance.now() };
-    selectedMediaIdRef.current = null;
+    selectedIdRef.current = null;
     setSelectedMediaId(null);
     zoomNodeIdRef.current = null;
-    zoomTargetRef.current = null;
+    zoomAnchorRef.current = null;
     setZoomNodeId(null);
     setHoveredId(null);
-  }, []);
+    setHoveredGroup(null);
+    startCameraLoop();
+  }, [startCameraLoop]);
 
-  const openMedia = useCallback((node: GraphNode) => {
-    if (selectedMediaIdRef.current === node.id) return;
-    if (!mediaItems.some((item) => item.id === node.id)) setMediaMode('all');
-    selectedMediaIdRef.current = node.id;
-    zoomNodeIdRef.current = null;
-    zoomTargetRef.current = null;
-    setZoomNodeId(null);
-    setHoveredId(node.id);
-    setSelectedMediaId(node.id);
-    pointerRef.current.active = false;
-    const stage = stageRef.current;
-    if (stage) {
-      const rect = stage.getBoundingClientRect();
-      if (rect.top < 0 || rect.bottom > window.innerHeight) {
-        stage.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const stepSet = useCallback(
+    (delta: number) => {
+      releaseZoom();
+      setPinnedGroup(null);
+      const base = phaseRef.current === 'collapsing' && pendingSetRef.current !== null
+        ? pendingSetRef.current
+        : setIndexRef.current;
+      transitionToSet((base + GRAPH_SETS.length + delta) % GRAPH_SETS.length);
+    },
+    [releaseZoom, transitionToSet],
+  );
+
+  // Auto-transition to the other set every 6 seconds while idle.
+  useEffect(() => {
+    if (isAutoPaused) return;
+    const timer = window.setTimeout(() => {
+      transitionToSet((setIndexRef.current + 1) % GRAPH_SETS.length);
+    }, SET_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [isAutoPaused, setIndex, transitionKey, transitionToSet]);
+
+  const openMedia = useCallback(
+    (creative: Creative) => {
+      if (selectedIdRef.current === creative.id) return;
+      clearPhaseTimer();
+      pendingSetRef.current = null;
+      if (phaseRef.current !== 'idle') {
+        phaseRef.current = 'idle';
+        setPhase('idle');
       }
-    }
-  }, [mediaItems]);
+      const ownerSet = SET_BY_CREATIVE_ID.get(creative.id);
+      if (ownerSet !== undefined && ownerSet !== setIndexRef.current) {
+        setIndexRef.current = ownerSet;
+        setSetIndex(ownerSet);
+        setTransitionKey((k) => k + 1);
+      }
+      selectedIdRef.current = creative.id;
+      zoomNodeIdRef.current = null;
+      zoomAnchorRef.current = null;
+      setZoomNodeId(null);
+      setPinnedGroup(null);
+      setHoveredId(creative.id);
+      setHoveredGroup(creative.group);
+      setSelectedMediaId(creative.id);
+      startCameraLoop();
 
-  const navigateMedia = useCallback((direction: number) => {
-    const index = mediaItems.findIndex((item) => item.id === selectedMediaIdRef.current);
-    if (index !== -1) openMedia(mediaItems[(index + direction + mediaItems.length) % mediaItems.length]);
-  }, [mediaItems, openMedia]);
+      const stage = stageRef.current;
+      if (stage) {
+        const rect = stage.getBoundingClientRect();
+        if (rect.top < 0 || rect.bottom > window.innerHeight) {
+          stage.scrollIntoView({
+            block: 'center',
+            behavior: reducedMotionRef.current ? 'auto' : 'smooth',
+          });
+        }
+      }
+    },
+    [clearPhaseTimer, startCameraLoop],
+  );
 
+  const navigateMedia = useCallback(
+    (direction: number) => {
+      const current = selectedIdRef.current;
+      const idx = CREATIVES.findIndex((item) => item.id === current);
+      if (idx === -1) return;
+      openMedia(CREATIVES[(idx + CREATIVES.length + direction) % CREATIVES.length]);
+    },
+    [openMedia],
+  );
+
+  // Always reset inspected video to muted autoplay when switching or exiting inspection.
   useEffect(() => {
     if (!selectedMediaId) return;
-    const index = NODE_INDEX.get(selectedMediaId);
-    const video = index === undefined ? null : nodeRefs.current[index]?.querySelector('video');
     setVideoMuted(true);
     setVideoPaused(false);
+    const id = selectedMediaId;
     return () => {
+      const video = videoElsRef.current.get(id);
       if (video) {
         video.muted = true;
         video.volume = 0;
-        if (video.paused) void video.play().catch(() => {});
+        if (video.paused && !document.hidden && !reducedMotionRef.current) {
+          void video.play().catch(() => {});
+        }
       }
     };
   }, [selectedMediaId]);
 
   useEffect(() => {
-    if (!selectedMediaId) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') releaseZoom();
-      if (event.key === 'ArrowRight') navigateMedia(1);
-      if (event.key === 'ArrowLeft') navigateMedia(-1);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selectedMediaId, releaseZoom, navigateMedia]);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target
+        && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)
+      ) {
+        return;
+      }
 
-  const enterZoom = useCallback((nodeId: string, index: number) => {
-    if (selectedMediaIdRef.current) return;
+      if (selectedIdRef.current) {
+        if (event.key === 'Escape') {
+          releaseZoom();
+        } else if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          navigateMedia(-1);
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          navigateMedia(1);
+        }
+        return;
+      }
+
+      if (event.key === 'Escape' && (pinnedGroup || zoomNodeIdRef.current)) {
+        setPinnedGroup(null);
+        releaseZoom();
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        stepSet(-1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        stepSet(1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [pinnedGroup, releaseZoom, navigateMedia, stepSet]);
+
+  const enterZoom = useCallback((creative: Creative, slot: SlotPlacement) => {
+    if (selectedIdRef.current || phaseRef.current === 'collapsing') return;
     const recent = lastZoomOutRef.current;
-    if (recent && recent.id === nodeId && performance.now() - recent.at < 260) return;
-    if (zoomNodeIdRef.current !== nodeId) {
-      const simNode = simRef.current[index];
-      if (simNode) {
-        const cam = cameraStateRef.current;
-        zoomTargetRef.current = {
-          screenX: simNode.x * cam.zoom + cam.tx,
-          screenY: simNode.y * cam.zoom + cam.ty,
-        };
-      }
-      zoomNodeIdRef.current = nodeId;
-      setZoomNodeId(nodeId);
+    if (recent && recent.id === creative.id && performance.now() - recent.at < 260) return;
+
+    const frame = frameRef.current;
+    if (frame && zoomNodeIdRef.current !== creative.id) {
+      const rect = frame.getBoundingClientRect();
+      const cam = camRef.current;
+      const nx = (slot.x / 100) * rect.width;
+      const ny = (slot.y / 100) * rect.height;
+      zoomAnchorRef.current = {
+        x: nx * cam.zoom + cam.tx,
+        y: ny * cam.zoom + cam.ty,
+      };
+      zoomNodeIdRef.current = creative.id;
+      setZoomNodeId(creative.id);
+      startCameraLoop();
     }
-  }, []);
-
-  const handlePointerDown = (index: number, event: ReactPointerEvent<HTMLElement>) => {
-    if (selectedMediaIdRef.current || ALL_NODES[index].kind === 'core' || event.pointerType === 'touch') return;
-    const stage = stageRef.current;
-    const simNode = simRef.current[index];
-    if (!stage || !simNode) return;
-
-    const rect = stage.getBoundingClientRect();
-    const cam = cameraStateRef.current;
-    const px = (event.clientX - rect.left - cam.tx) / cam.zoom;
-    const py = (event.clientY - rect.top - cam.ty) / cam.zoom;
-
-    simNode.dragging = true;
-    dragRef.current = {
-      index,
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      offsetX: simNode.x - px,
-      offsetY: simNode.y - py,
-      moved: false,
-      lastX: px,
-      lastY: py,
-    };
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setHoveredId(ALL_NODES[index].id);
-    setIsDragging(true);
-  };
-
-  const handlePointerMove = (index: number, event: ReactPointerEvent<HTMLElement>) => {
-    const drag = dragRef.current;
-    const stage = stageRef.current;
-    if (!drag || drag.index !== index || !stage) return;
-
-    const rect = stage.getBoundingClientRect();
-    const cam = cameraStateRef.current;
-    const px = (event.clientX - rect.left - cam.tx) / cam.zoom;
-    const py = (event.clientY - rect.top - cam.ty) / cam.zoom;
-    if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 6) {
-      drag.moved = true;
-      zoomNodeIdRef.current = null;
-      zoomTargetRef.current = null;
-      setZoomNodeId(null);
-    }
-
-    const simNode = simRef.current[index];
-    const { width, height, scale } = sizeRef.current;
-    const pad = 34 * scale;
-    simNode.x = Math.min(width - pad, Math.max(pad, px + drag.offsetX));
-    simNode.y = Math.min(height - pad - 54 * scale, Math.max(pad, py + drag.offsetY));
-    simNode.vx = (px - drag.lastX) * 0.45;
-    simNode.vy = (py - drag.lastY) * 0.45;
-    drag.lastX = px;
-    drag.lastY = py;
-    syncDom();
-  };
-
-  const handlePointerUp = (index: number, event: ReactPointerEvent<HTMLElement>) => {
-    const drag = dragRef.current;
-    if (!drag || drag.index !== index) return;
-
-    const simNode = simRef.current[index];
-    if (simNode) simNode.dragging = false;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-
-    const wasClick = !drag.moved;
-    dragRef.current = null;
-    setIsDragging(false);
-
-    if (wasClick) {
-      const node = ALL_NODES[index];
-      if (node.kind === 'ad' || node.kind === 'video') {
-        openMedia(node);
-      } else if (node.kind === 'hub' && node.cluster) {
-        setActiveCluster((prev) => (prev === node.cluster ? 'all' : node.cluster!));
-      }
-    }
-  };
-
-  const handleTouchClick = (node: GraphNode) => {
-    if (node.kind === 'ad' || node.kind === 'video') {
-      openMedia(node);
-    } else if (node.kind === 'hub' && node.cluster) {
-      setActiveCluster((prev) => (prev === node.cluster ? 'all' : node.cluster!));
-    } else if (node.kind === 'core') {
-      setActiveCluster('all');
-      setMediaMode('all');
-      releaseZoom();
-    }
-  };
+  }, [startCameraLoop]);
 
   const handleStagePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === 'touch' || selectedMediaIdRef.current) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const sx = event.clientX - rect.left;
-    const sy = event.clientY - rect.top;
-    const cam = cameraStateRef.current;
-    pointerRef.current = {
-      x: (sx - cam.tx) / cam.zoom,
-      y: (sy - cam.ty) / cam.zoom,
-      active: true,
-    };
-
+    if (event.pointerType === 'touch' || selectedIdRef.current) return;
     const zId = zoomNodeIdRef.current;
-    if (zId && !dragRef.current) {
-      const zi = NODE_INDEX.get(zId);
-      const zNode = zi !== undefined ? ALL_NODES[zi] : undefined;
-      if (zi !== undefined && zNode && simRef.current[zi]) {
-        const { scale } = sizeRef.current;
-        const dim = dimsRef.current.get(zId);
-        const halfW = ((dim?.width ?? zNode.width) * scale * cam.zoom) * 0.5 + 32 * scale;
-        const halfH = ((dim?.height ?? zNode.height) * scale * cam.zoom) * 0.5 + 32 * scale;
-        const nodeScreenX = simRef.current[zi].x * cam.zoom + cam.tx;
-        const nodeScreenY = simRef.current[zi].y * cam.zoom + cam.ty;
-        const anchor = zoomTargetRef.current;
-        const outsideLiveCard = Math.abs(sx - nodeScreenX) > halfW || Math.abs(sy - nodeScreenY) > halfH;
-        const outsideStartAnchor = !anchor
-          || Math.abs(sx - anchor.screenX) > halfW
-          || Math.abs(sy - anchor.screenY) > halfH;
-        if (outsideLiveCard && outsideStartAnchor) {
-          releaseZoom(zId);
-        }
-      }
+    const frame = frameRef.current;
+    if (!zId || !frame) return;
+
+    const slot = SLOT_BY_CREATIVE_ID.get(zId);
+    const creative = CREATIVE_BY_ID.get(zId);
+    if (!slot || !creative) return;
+
+    const frameRect = frame.getBoundingClientRect();
+    const px = event.clientX - frameRect.left;
+    const py = event.clientY - frameRect.top;
+    const cam = camRef.current;
+    const nx = (slot.x / 100) * frameRect.width;
+    const ny = (slot.y / 100) * frameRect.height;
+    const cardW = (slot.w / 100) * frameRect.width;
+    const cardH = cardW / creative.ratio;
+    const halfW = (cardW * cam.zoom) * 0.5 + 32;
+    const halfH = (cardH * cam.zoom) * 0.5 + 32;
+    const liveX = nx * cam.zoom + cam.tx;
+    const liveY = ny * cam.zoom + cam.ty;
+    const anchor = zoomAnchorRef.current;
+
+    const outsideLive = Math.abs(px - liveX) > halfW || Math.abs(py - liveY) > halfH;
+    const outsideAnchor = !anchor || Math.abs(px - anchor.x) > halfW || Math.abs(py - anchor.y) > halfH;
+    if (outsideLive && outsideAnchor) {
+      releaseZoom(zId);
     }
+  };
+
+  const handleTouchStart = (event: ReactTouchEvent<HTMLElement>) => {
+    if (selectedIdRef.current) return;
+    const touch = event.touches[0];
+    if (touch) touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchEnd = (event: ReactTouchEvent<HTMLElement>) => {
+    if (selectedIdRef.current || !touchStartRef.current) return;
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - touchStartRef.current.x;
+    const dy = touch.clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 2) {
+      stepSet(dx < 0 ? 1 : -1);
+    }
+  };
+
+  const groupClass = (groupId: GroupId) => {
+    if (!activeGroup) return '';
+    return activeGroup === groupId ? ' is-lit' : ' is-dim';
+  };
+
+  // Compute radial stagger so outer creatives lead the collapse and inner creatives pop out first.
+  const maxDist = useMemo(() => {
+    return Math.max(
+      ...activeItems.map(({ slot }) => Math.hypot(slot.x - CORE_POS.x, slot.y - CORE_POS.y)),
+      1,
+    );
+  }, [activeItems]);
+
+  const getStaggerDelay = (slot: SlotPlacement, mode: TransitionPhase) => {
+    const ratio = Math.hypot(slot.x - CORE_POS.x, slot.y - CORE_POS.y) / maxDist;
+    if (mode === 'collapsing') return `${Math.round((1 - ratio) * 110)}ms`;
+    if (mode === 'emerging') return `${Math.round(ratio * 130)}ms`;
+    return '0ms';
   };
 
   return (
     <section
-      className={`hero-graph hero-graph--full hero-graph--${mediaMode}${isDragging ? ' is-dragging' : ''}${highlightedNodes ? ' has-focus' : ''}${zoomNodeId || selectedMediaId ? ' is-camera-zoomed' : ''}${selectedMediaId ? ' is-inspecting' : ''}`}
-      aria-label="CloutKart interactive creative graph"
+      className={`hero-graph--full${isCameraZoomed ? ' is-camera-zoomed' : ''}${isInspecting ? ' is-inspecting' : ''}${phase !== 'idle' ? ` is-${phase}` : ''}`}
+      aria-label="CloutKart focused creative graph"
     >
       <div className="hero-studio-light" aria-hidden="true" />
-      <div className="hero-graph-mobile-copy">{children}</div>
 
       <div
         ref={stageRef}
-        className="hero-graph-stage"
-        onDoubleClick={() => resetGraph(window.matchMedia('(prefers-reduced-motion: reduce)').matches)}
+        className="fg-stage"
         onPointerMove={handleStagePointerMove}
         onPointerLeave={() => {
-          pointerRef.current.active = false;
-          if (!dragRef.current && !selectedMediaIdRef.current) releaseZoom();
-        }}
-        onClick={(event) => {
-          if (selectedMediaIdRef.current && !(event.target as Element).closest('button')) {
-            releaseZoom();
-          } else if (event.target === event.currentTarget && zoomNodeIdRef.current) {
+          if (!selectedIdRef.current) {
             releaseZoom();
           }
         }}
+        onClick={(event) => {
+          const target = event.target as Element;
+          if (selectedIdRef.current && !target.closest('button')) {
+            releaseZoom();
+          } else if (!selectedIdRef.current && !target.closest('button') && pinnedGroup) {
+            setPinnedGroup(null);
+          }
+        }}
       >
-        {/* Stationary left-side hero copy stays razor-sharp while the graph camera dives in */}
-        <div className="hero-graph-side-copy">{children}</div>
+        <div className="fg-copy">{children}</div>
 
-        {/* Camera viewport layer: smoothly zooms into ANY hovered picture OR video's subgraph */}
-        <div ref={cameraRef} className="hero-graph-camera">
-          <svg className="hero-graph-edges" aria-hidden="true">
-            {ALL_EDGES.map((edge, idx) => {
-              const isEdgeActive = activeFocusId
-                ? edge.source === activeFocusId || edge.target === activeFocusId
-                : highlightedNodes
-                  ? highlightedNodes.has(edge.source) && highlightedNodes.has(edge.target)
-                  : false;
-              const isEdgeDim = Boolean(highlightedNodes && !isEdgeActive);
-              const sourceIndex = NODE_INDEX.get(edge.source);
-              const tier = edge.source === 'core' || edge.target === 'core'
-                ? 'primary'
-                : sourceIndex !== undefined && ALL_NODES[sourceIndex].kind === 'style'
-                  ? 'peripheral'
-                  : 'secondary';
-              return (
-                <line
-                  key={edge.id}
-                  ref={(el) => { edgeRefs.current[idx] = el; }}
-                  className={`hero-graph-edge hero-graph-edge--${tier}${isEdgeActive ? ' is-active' : ''}${isEdgeDim ? ' is-dim' : ''}`}
+        <section
+          ref={galleryRef}
+          className="fg-gallery"
+          aria-label="Selected creative work"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          <div ref={frameRef} className="fg-map-frame">
+            <div ref={cameraRef} className="fg-map">
+              <svg
+                className="fg-web"
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                {GROUP_ANCHORS.map((group) => (
+                  <path
+                    key={`trunk-${group.id}`}
+                    className={`fg-trunk${isInspecting ? ' is-dim' : groupClass(group.id)}`}
+                    d={curvePath(CORE_POS.x, CORE_POS.y, group.x, group.y)}
+                  />
+                ))}
+                {activeItems.map(({ slot, creative }) => {
+                  const anchor = GROUP_BY_ID.get(creative.group);
+                  if (!anchor) return null;
+                  const isEdgeLit = activeFocusId
+                    ? creative.id === activeFocusId
+                    : Boolean(activeGroup && activeGroup === creative.group);
+                  const isEdgeDim = isInspecting
+                    ? creative.id !== selectedMediaId
+                    : Boolean(activeGroup && !isEdgeLit);
+                  const branchStyle: BranchVars = {
+                    '--fg-delay': getStaggerDelay(slot, phase),
+                  };
+                  return (
+                    <path
+                      key={`branch-${setIndex}-${creative.id}`}
+                      style={branchStyle}
+                      className={`fg-branch${phase === 'collapsing' ? ' is-collapsing' : ''}${phase === 'emerging' ? ' is-emerging' : ''}${isEdgeLit ? ' is-lit' : ''}${isEdgeDim ? ' is-dim' : ''}`}
+                      d={curvePath(anchor.x, anchor.y, slot.x, slot.y)}
+                    />
+                  );
+                })}
+              </svg>
+
+              {activeItems.map(({ slot, creative }) => {
+                const isFocus = phase !== 'collapsing' && activeFocusId === creative.id;
+                const isSelected = selectedMediaId === creative.id;
+                const isDim = phase !== 'collapsing' && (
+                  isInspecting
+                    ? !isSelected
+                    : Boolean(activeGroup && activeGroup !== creative.group)
+                );
+                const tilePaused = pageHidden || reducedMotion || phase === 'collapsing' || (isInspecting && !isSelected);
+                const tileStyle: TileVars = {
+                  left: `${slot.x}%`,
+                  top: `${slot.y}%`,
+                  width: `${slot.w}%`,
+                  aspectRatio: String(creative.ratio),
+                  '--fg-dx': `${(CORE_POS.x - slot.x).toFixed(2)}cqw`,
+                  '--fg-dy-raw': `${(CORE_POS.y - slot.y).toFixed(2)}cqw`,
+                  '--fg-delay': getStaggerDelay(slot, phase),
+                };
+
+                const classes = [
+                  'fg-tile',
+                  phase === 'collapsing' ? 'is-collapsing' : '',
+                  phase === 'emerging' ? 'is-emerging' : '',
+                  isFocus ? 'is-focus' : '',
+                  isSelected ? 'is-selected' : '',
+                  isDim ? 'is-dim' : '',
+                  phase !== 'collapsing' && activeGroup === creative.group ? 'is-lit' : '',
+                ].filter(Boolean).join(' ');
+
+                return (
+                  <button
+                    key={`tile-${setIndex}-${creative.id}`}
+                    type="button"
+                    className={classes}
+                    style={tileStyle}
+                    aria-label={
+                      creative.kind === 'video'
+                        ? `Inspect ${creative.label} video (hover to zoom, click to center)`
+                        : `Inspect ${creative.label} (hover to zoom, click to center)`
+                    }
+                    onPointerEnter={(event) => {
+                      if (selectedIdRef.current || phaseRef.current === 'collapsing') return;
+                      setHoveredId(creative.id);
+                      setHoveredGroup(creative.group);
+                      if (event.pointerType !== 'touch') {
+                        enterZoom(creative, slot);
+                      }
+                    }}
+                    onFocus={() => {
+                      if (selectedIdRef.current || phaseRef.current === 'collapsing') return;
+                      if (window.matchMedia('(pointer: coarse)').matches) return;
+                      setHoveredId(creative.id);
+                      setHoveredGroup(creative.group);
+                      enterZoom(creative, slot);
+                    }}
+                    onBlur={() => {
+                      if (selectedIdRef.current) return;
+                      releaseZoom(creative.id);
+                    }}
+                    onClick={() => {
+                      if (phaseRef.current === 'collapsing') return;
+                      openMedia(creative);
+                    }}
+                  >
+                    <div className="fg-tile-media">
+                      {creative.kind === 'video' ? (
+                        <>
+                          <MutedVideo
+                            src={isSelected ? creative.src : creative.previewSrc ?? creative.src}
+                            poster={creative.poster}
+                            label={creative.alt}
+                            paused={tilePaused}
+                            registerRef={(el) => {
+                              if (el) videoElsRef.current.set(creative.id, el);
+                              else videoElsRef.current.delete(creative.id);
+                            }}
+                          />
+                          <span className="fg-film" aria-hidden="true" />
+                        </>
+                      ) : (
+                        <img
+                          src={isSelected ? creative.src : creative.thumbnailSrc ?? creative.src}
+                          alt={creative.alt}
+                          draggable={false}
+                          decoding="async"
+                        />
+                      )}
+                    </div>
+                    <span className="fg-caption" aria-hidden="true">{creative.label}</span>
+                  </button>
+                );
+              })}
+
+              {GROUP_ANCHORS.map((group) => {
+                const isPinned = pinnedGroup === group.id;
+                const tagDim = isInspecting ? false : Boolean(activeGroup && activeGroup !== group.id);
+                return (
+                  <button
+                    key={group.id}
+                    type="button"
+                    className={`fg-tag${!isInspecting && activeGroup === group.id ? ' is-lit' : ''}${tagDim ? ' is-dim' : ''}${isInspecting ? ' is-inspect-dim' : ''}${isPinned ? ' is-pinned' : ''}`}
+                    style={{ left: `${group.x}%`, top: `${group.y}%` }}
+                    aria-pressed={isPinned}
+                    title={`Highlight ${group.title.toLowerCase()} creatives`}
+                    onPointerEnter={() => {
+                      if (selectedIdRef.current || zoomNodeIdRef.current || phaseRef.current === 'collapsing') return;
+                      setHoveredGroup(group.id);
+                    }}
+                    onPointerLeave={() => {
+                      if (selectedIdRef.current) return;
+                      setHoveredGroup(null);
+                    }}
+                    onFocus={() => {
+                      if (selectedIdRef.current || phaseRef.current === 'collapsing') return;
+                      setHoveredGroup(group.id);
+                    }}
+                    onBlur={() => {
+                      if (selectedIdRef.current) return;
+                      setHoveredGroup(null);
+                    }}
+                    onClick={() => {
+                      if (selectedIdRef.current || zoomNodeIdRef.current) releaseZoom();
+                      setPinnedGroup((prev) => (prev === group.id ? null : group.id));
+                    }}
+                  >
+                    <span className="fg-tag-label">
+                      <span className="fg-tag-label-base">{group.title}</span>
+                      <span className="fg-tag-label-sharp" aria-hidden="true">{group.title}</span>
+                    </span>
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                className={`fg-core${isInspecting ? ' is-dim' : ''}`}
+                style={{ left: `${CORE_POS.x}%`, top: `${CORE_POS.y}%` }}
+                aria-label={`Switch to ${setIndex === 0 ? 'Set 02' : 'Set 01'}`}
+                title="Change selection"
+                onClick={() => stepSet(1)}
+              >
+                {pulseCount > 0 && <span key={pulseCount} className="fg-core-pulse" aria-hidden="true" />}
+                <img
+                  src={siteMediaUrl('public/cloutkart-favicon.png')}
+                  alt=""
+                  draggable={false}
                 />
-              );
-            })}
-          </svg>
+              </button>
+            </div>
+          </div>
 
-          <div className="hero-graph-nodes">
-            {ALL_NODES.map((node, index) => {
-              const isFocus = activeFocusId === node.id;
-              const isNeighbor = Boolean(highlightedNodes?.has(node.id) && !isFocus);
-              const isDim = Boolean(highlightedNodes && !highlightedNodes.has(node.id));
-              const isFilterOn = node.kind === 'hub' && node.cluster === activeCluster;
-              const box = naturalBoxes[node.id] ?? { width: node.width, height: node.height, radius: node.radius };
-              const isMedia = node.kind === 'ad' || node.kind === 'video';
+          <div className="fg-page">
+            <button
+              type="button"
+              className="fg-round"
+              aria-label="Previous selection"
+              onClick={() => stepSet(-1)}
+            >
+              <ArrowLeft size={18} strokeWidth={1.6} aria-hidden="true" />
+            </button>
+            <div className="fg-page-mid">
+              <span className="fg-kicker" aria-live="polite">
+                Set {padTwo(setIndex + 1)} / {padTwo(GRAPH_SETS.length)}
+              </span>
+              {!reducedMotion && (
+                <span className="fg-timer-track" aria-hidden="true">
+                  <span
+                    key={`${setIndex}-${transitionKey}`}
+                    className={`fg-timer-fill${isAutoPaused ? ' is-paused' : ''}`}
+                    style={{ animationDuration: `${SET_INTERVAL_MS}ms` }}
+                  />
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              className="fg-round"
+              aria-label="Next selection"
+              onClick={() => stepSet(1)}
+            >
+              <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" />
+            </button>
+          </div>
+        </section>
 
-              const className = [
-                'hero-graph-node',
-                `hero-graph-node--${node.kind}`,
-                isMedia ? (FEATURED_NODE_IDS.has(node.id) ? 'is-featured' : 'is-supporting') : '',
-                PERIPHERAL_NODE_IDS.has(node.id) ? 'is-peripheral' : '',
-                isFocus ? 'is-focus' : '',
-                isNeighbor ? 'is-neighbor' : '',
-                isDim ? 'is-dim' : '',
-                isFilterOn ? 'is-selected' : '',
-              ].filter(Boolean).join(' ');
-
-              return (
+        {activeItem && (
+          <div className="fg-inspect-controls" role="group" aria-label="Creative controls">
+            <span className="fg-inspect-label" aria-live="polite">{activeItem.label}</span>
+            <button type="button" aria-label="Previous creative" onClick={() => navigateMedia(-1)}>
+              <ArrowLeft size={17} />
+            </button>
+            <button type="button" aria-label="Next creative" onClick={() => navigateMedia(1)}>
+              <ArrowRight size={17} />
+            </button>
+            {activeItem.kind === 'video' && (
+              <>
                 <button
-                  key={node.id}
                   type="button"
-                  ref={(el) => { nodeRefs.current[index] = el; }}
-                  className={className}
-                  style={
-                    isMedia
-                      ? ({
-                          width: `calc(${box.width}px * var(--graph-scale, 1))`,
-                          height: `calc(${box.height}px * var(--graph-scale, 1))`,
-                        })
-                      : undefined
-                  }
-                  aria-label={
-                    node.kind === 'ad'
-                      ? `Inspect ${node.label} (hover to zoom, click to center)`
-                      : node.kind === 'video'
-                        ? `Inspect ${node.label} video (hover to zoom, click to center)`
-                        : node.kind === 'core'
-                          ? 'CloutKart — show all creatives'
-                          : `Filter ${node.label}`
-                  }
-                  onPointerEnter={(event) => {
-                    if (selectedMediaIdRef.current) return;
-                    setHoveredId(node.id);
-                    if (isMedia && event.pointerType !== 'touch' && !dragRef.current) {
-                      enterZoom(node.id, index);
-                    }
-                  }}
-                  onPointerLeave={() => {
-                    if (dragRef.current) return;
-                    if (!isMedia) setHoveredId(null);
-                  }}
-                  onFocus={() => {
-                    if (selectedMediaIdRef.current) return;
-                    if (window.matchMedia('(pointer: coarse)').matches) return;
-                    setHoveredId(node.id);
-                    if (isMedia) enterZoom(node.id, index);
-                  }}
-                  onBlur={() => {
-                    if (selectedMediaIdRef.current) return;
-                    if (isMedia) releaseZoom(node.id);
-                    else setHoveredId(null);
-                  }}
-                  onPointerDown={(event) => handlePointerDown(index, event)}
-                  onPointerMove={(event) => handlePointerMove(index, event)}
-                  onPointerUp={(event) => handlePointerUp(index, event)}
-                  onPointerCancel={(event) => handlePointerUp(index, event)}
-                  onClick={(event) => {
-                    if (node.kind === 'core') {
-                      setActiveCluster('all');
-                      setMediaMode('all');
-                      releaseZoom();
-                      return;
-                    }
-                    if (event.detail === 0 || ('pointerType' in event.nativeEvent && (event.nativeEvent as PointerEvent).pointerType === 'touch')) {
-                      handleTouchClick(node);
+                  aria-label={videoPaused ? 'Play video' : 'Pause video'}
+                  onClick={() => {
+                    const video = getActiveVideo();
+                    if (!video) return;
+                    if (video.paused) {
+                      void video.play().then(() => setVideoPaused(false)).catch(() => {});
+                    } else {
+                      video.pause();
+                      setVideoPaused(true);
                     }
                   }}
                 >
-                  {node.kind === 'core' ? (
-                    <img className="hero-graph-core-logo" src={siteMediaUrl('public/cloutkart-favicon.png')} alt="CloutKart" draggable={false} />
-                  ) : node.kind === 'ad' && node.src ? (
-                    <>
-                      <img
-                        src={selectedMediaId === node.id ? node.src : node.thumbnailSrc ?? node.src}
-                        alt={node.alt}
-                        draggable={false}
-                        loading="lazy"
-                        fetchPriority="low"
-                        decoding="async"
-                        onLoad={(event) => {
-                          const img = event.currentTarget;
-                          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-                            registerNaturalSize(node.id, 'ad', img.naturalWidth, img.naturalHeight);
-                          }
-                        }}
-                      />
-                      <span className="hero-graph-caption" aria-hidden="true">{node.label}</span>
-                    </>
-                  ) : node.kind === 'video' && node.src ? (
-                    <>
-                      <div className="hero-graph-video-frame">
-                        <MutedLoopVideo
-                          src={selectedMediaId === node.id ? node.src : node.previewSrc ?? node.src}
-                          poster={node.poster}
-                          label={node.alt ?? node.label}
-                          onMeta={(vw, vh) => registerNaturalSize(node.id, 'video', vw, vh)}
-                        />
-                        <span className="hero-graph-video-badge" aria-hidden="true">VIDEO</span>
-                      </div>
-                      <span className="hero-graph-caption" aria-hidden="true">{node.label}</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="hero-graph-dot" aria-hidden="true" />
-                      <span className="hero-graph-hub-label">
-                        <span className="hero-graph-hub-label-base">{node.label}</span>
-                        <span className="hero-graph-hub-label-sharp" aria-hidden="true">{node.label}</span>
-                      </span>
-                    </>
-                  )}
+                  {videoPaused ? <Play size={17} /> : <Pause size={17} />}
                 </button>
-              );
-            })}
-          </div>
-        </div>
-        {activeItem && (
-          <div className="hero-graph-inspect-controls" role="group" aria-label="Creative controls">
-            <span className="hero-graph-inspect-label" aria-live="polite">{activeItem.label}</span>
-            <button type="button" aria-label="Previous creative" onClick={() => navigateMedia(-1)}><ArrowLeft size={17} /></button>
-            <button type="button" aria-label="Next creative" onClick={() => navigateMedia(1)}><ArrowRight size={17} /></button>
-            {activeItem.kind === 'video' && (
-              <>
-                <button type="button" aria-label={videoPaused ? 'Play video' : 'Pause video'} onClick={() => {
-                  const video = getActiveVideo();
-                  if (!video) return;
-                  if (video.paused) { void video.play().then(() => setVideoPaused(false)).catch(() => {}); }
-                  else { video.pause(); setVideoPaused(true); }
-                }}>{videoPaused ? <Play size={17} /> : <Pause size={17} />}</button>
-                <button type="button" aria-label={videoMuted ? 'Unmute video' : 'Mute video'} onClick={() => {
-                  const video = getActiveVideo();
-                  if (!video) return;
-                  video.muted = !video.muted;
-                  video.volume = video.muted ? 0 : 1;
-                  setVideoMuted(video.muted);
-                }}>{videoMuted ? <VolumeX size={17} /> : <Volume2 size={17} />}</button>
+                <button
+                  type="button"
+                  aria-label={videoMuted ? 'Unmute video' : 'Mute video'}
+                  onClick={() => {
+                    const video = getActiveVideo();
+                    if (!video) return;
+                    video.muted = !video.muted;
+                    video.volume = video.muted ? 0 : 1;
+                    setVideoMuted(video.muted);
+                  }}
+                >
+                  {videoMuted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+                </button>
               </>
             )}
-            <button type="button" aria-label="Back to graph" onClick={() => releaseZoom()}><X size={18} /></button>
+            <button type="button" aria-label="Back to graph" onClick={() => releaseZoom()}>
+              <X size={18} />
+            </button>
           </div>
         )}
       </div>
-
-      <div className="hero-graph-hud" role="toolbar" aria-label="Switch and filter creative graph">
-        <div className="hero-graph-modes" role="group" aria-label="Media view">
-          {MODE_OPTIONS.map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              className={mediaMode === opt.id ? 'is-active' : undefined}
-              aria-pressed={mediaMode === opt.id}
-              onClick={() => {
-                releaseZoom();
-                setMediaMode(opt.id);
-              }}
-            >
-              {opt.icon === 'all' && <Layers size={13} aria-hidden="true" />}
-              {opt.icon === 'pics' && <ImageIcon size={13} aria-hidden="true" />}
-              {opt.icon === 'videos' && <Film size={13} aria-hidden="true" />}
-              {opt.label}
-            </button>
-          ))}
-        </div>
-
-        <span className="hero-graph-divider" aria-hidden="true" />
-
-        <div className="hero-graph-filters" role="group" aria-label="Filter cluster">
-          {CLUSTER_FILTERS.map((filter) => (
-            <button
-              key={filter.id}
-              type="button"
-              className={activeCluster === filter.id ? 'is-active' : undefined}
-              aria-pressed={activeCluster === filter.id}
-              onClick={() => {
-                releaseZoom();
-                setActiveCluster(filter.id);
-              }}
-            >
-              {filter.label}
-            </button>
-          ))}
-        </div>
-
-        <span className="hero-graph-status" aria-hidden="true">
-          <span className="hero-graph-live-dot" />
-          {mediaMode === 'all'
-            ? `${picCount} PICS · ${videoCount} VIDEOS`
-            : mediaMode === 'pics'
-              ? `${picCount} PICS`
-              : `${videoCount} VIDEOS`}
-        </span>
-
-        <button
-          type="button"
-          className="hero-graph-reset"
-          aria-label="Reset graph layout and zoom"
-          title="Reset graph layout and zoom"
-          onClick={() => {
-            setActiveCluster('all');
-            setMediaMode('all');
-            resetGraph(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-          }}
-        >
-          <RotateCcw size={13} />
-        </button>
-      </div>
-
     </section>
   );
 }
