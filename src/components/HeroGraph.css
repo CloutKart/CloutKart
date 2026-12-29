@@ -1065,3 +1065,8 @@
   .hero-graph-node--ad.is-focus img,
   .hero-graph-node--video.is-focus .hero-graph-video-frame { box-shadow: 0 12px 22px -14px rgb(23 20 29 / .48), 0 0 0 1px rgb(109 40 217 / .3); }
 }
+
+.hero-graph--full .hero-graph-node--ad img,
+.hero-graph--full .hero-graph-node--video .hero-graph-video-frame {
+  border: 3px solid #171411;
+}
