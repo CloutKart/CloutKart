@@ -1,7 +1,7 @@
 .hero-graph--full {
   position: relative;
   width: 100%;
-  height: calc(100svh - 84px);
+  height: calc(100svh - 64px);
   min-height: 700px;
   background: var(--home-bg);
   overflow: hidden;
