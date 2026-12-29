@@ -15,44 +15,29 @@
   --home-soft: #27252e;
 
   .home-header {
-    background: #111113;
-    color: var(--hero-paper);
-    border-color: var(--hero-rule);
-    --home-border: #39373c;
+    --nav-ink: var(--hero-paper);
+    --nav-paper: var(--hero-ink);
   }
-  .home-theme-toggle {
-    --switch-ink: var(--hero-paper);
-    --switch-paper: var(--hero-ink);
-  }
-  .home-header::before,
-  .hero-graph--full::before,
   .ck-paper-grain {
     mix-blend-mode: screen;
     opacity: .045;
   }
-  .home-brand,
-  .home-nav a,
-  .home-account { color: var(--hero-paper); }
-  .home-nav a:hover,
-  .home-account:hover { color: var(--hero-accent); }
-
   .hero-graph--full {
-    background: radial-gradient(ellipse at 58% 46%, #201f26, #131316 66%, #0e0e10);
-    box-shadow: none;
+    --studio-shadow: #0006;
+    --studio-beam: #fff1d81e;
+    background: radial-gradient(ellipse at 38% 34%, #242224, #171619 56%, #0d0d10);
   }
-  .hero-graph-mesh { opacity: .08; }
-  .hero-graph-mesh img { filter: invert(1); }
-  @media (max-width: 900px) {
-    .hero-graph-mesh { opacity: .06; }
+  .hero-graph--full::before {
+    mix-blend-mode: screen;
+    opacity: .062;
   }
-  .hero-graph-glow { opacity: .5; }
   .home-brand-icon,
   .hero-graph-node--core img.hero-graph-core-logo {
     filter: invert(1) hue-rotate(180deg) brightness(1.15);
   }
 
   .hero-graph-side-copy::before {
-    background: radial-gradient(ellipse at 38% 50%, #111114 5%, rgb(17 17 20 / .85) 52%, transparent 96%);
+    background: radial-gradient(ellipse at 38% 50%, rgb(17 17 20 / .85), rgb(17 17 20 / .65) 48%, transparent 82%);
   }
   .home-hero-copy,
   .home-hero-copy h1 em { color: var(--hero-paper); }
@@ -60,7 +45,6 @@
   .home-hero-note { color: var(--hero-muted); }
   .home-hero-note span:nth-child(2) { color: var(--hero-accent); }
 
-  .home-header .home-button,
   .home-hero-copy .home-button {
     color: var(--hero-ink) !important;
     background: var(--hero-paper);
@@ -73,7 +57,7 @@
     color: var(--hero-paper);
     box-shadow: none;
   }
-  :is(.home-header, .home-hero-copy) .home-button:hover {
+  .home-hero-copy .home-button:hover {
     background: #fff;
     border-color: #fff;
   }

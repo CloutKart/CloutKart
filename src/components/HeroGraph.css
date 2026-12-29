@@ -1,9 +1,14 @@
 .hero-graph--full {
+  --studio-shadow: #4733192b;
+  --studio-beam: #fff9d867;
   position: relative;
+  isolation: isolate;
   width: 100%;
-  height: calc(100svh - 84px);
-  min-height: 700px;
-  background: var(--home-bg);
+  height: 100svh;
+  min-height: calc(700px + var(--masthead-height));
+  padding-top: var(--masthead-height);
+  background: radial-gradient(ellipse at 42% 28%, #fffaf0 10%, #f1e9da 66%, #d7cbb8);
+  color: #141210;
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -19,31 +24,44 @@
   --graph-scale: 1;
 }
 
-.hero-graph-mesh {
+/* One window spans the header and stage, outside the graph's zooming camera. */
+.hero-studio-light {
+  position: absolute;
+  inset: -8%;
+  pointer-events: none;
+}
+.hero-studio-light::before,
+.hero-studio-light::after {
+  content: '';
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  opacity: .16;
 }
-.hero-graph-mesh img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.hero-studio-light::before {
+  background:
+    linear-gradient(125deg,
+      var(--studio-shadow) 16%, transparent 16.3% 29%,
+      var(--studio-shadow) 29.2% 32%, transparent 32.5% 49%,
+      var(--studio-shadow) 49.05% 52%, transparent 52.1% 70%,
+      var(--studio-shadow) 70.2% 74%, transparent 74.1% 88%, var(--studio-shadow) 88.5%),
+    linear-gradient(14deg,
+      var(--studio-shadow) 8%, transparent 9% 39%, var(--studio-shadow) 39.3% 43%, transparent 43.3%);
+  filter: blur(clamp(10px, 1.1vw, 25px));
+  mask-image: linear-gradient(168deg, #000 14%, #000d 56%, transparent 110%);
 }
-
-.hero-graph-glow {
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  width: 58vw;
-  height: 62vh;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  background: radial-gradient(ellipse, rgb(124 58 237 / .28), rgb(168 122 242 / .08) 46%, transparent 74%);
-  filter: blur(28px);
+.hero-studio-light::after {
+  background: linear-gradient(125deg,
+    transparent 16%, var(--studio-beam) 16.2% 29%,
+    transparent 29.25% 32%, var(--studio-beam) 32.15% 49%,
+    transparent 49.3% 52%, var(--studio-beam) 52.2% 70%,
+    transparent 70.2% 74%, var(--studio-beam) 74.2% 88%, transparent 88.5%);
+  filter: blur(clamp(9px, 1vw, 25px));
+  mask-image: linear-gradient(14deg, transparent 14%, #0003 38%, transparent 39% 43%, #000 46% 97%);
 }
-[data-theme='light'] .hero-graph-glow {
-  background: radial-gradient(ellipse, rgb(124 58 237 / .15), rgb(168 122 242 / .04) 48%, transparent 74%);
+@media (prefers-reduced-motion: no-preference) {
+  .hero-studio-light { animation: studio-drift 32s ease-in-out infinite alternate; }
+}
+@keyframes studio-drift {
+  to { transform: translate(3%, -1.5%); }
 }
 
 .hero-graph-camera {
@@ -105,7 +123,7 @@
   inset: -12px -20px -12px -12px;
   z-index: 0;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 38% 50%, rgb(244 241 234 / .84) 0%, rgb(244 241 234 / .7) 52%, rgb(244 241 234 / .32) 78%, rgb(244 241 234 / 0) 100%);
+  background: radial-gradient(ellipse at 38% 50%, rgb(255 250 240 / .75), rgb(255 250 240 / .55) 48%, transparent 82%);
   filter: blur(12px);
   pointer-events: none;
 }
@@ -640,10 +658,6 @@
   .hero-graph-stage {
     height: clamp(470px, 64svh, 580px);
   }
-  .hero-graph-mesh {
-    opacity: .12;
-    mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
-  }
   .hero-graph-core-logo {
     min-width: 48px;
     min-height: 48px;
@@ -770,33 +784,20 @@
   .hero-graph-reset { transition: none !important; animation: none !important; }
 }
 
-/* Visual refinement: newspaper stock shared with the CloutKart Daily. */
-.hero-graph--full {
-  background: radial-gradient(ellipse at 50% 44%, #f4f1ea 0%, #f1ede4 60%, #e7e0d2 100%);
-  color: #141210;
-  box-shadow: inset 0 0 clamp(24px, 6vw, 86px) rgb(72 56 36 / .1);
-}
+/* Fine paper grain shared with the CloutKart Daily. */
 .hero-graph--full::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: .065;
+  opacity: .12;
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
   background-size: 220px 220px;
 }
 .hero-graph-stage { z-index: 1; }
 .hero-graph-mobile-copy { position: relative; z-index: 1; }
-.hero-graph-glow {
-  left: 56%;
-  width: 48vw;
-  height: 55vh;
-  background: radial-gradient(ellipse, rgb(124 58 237 / .14), rgb(124 58 237 / .035) 43%, transparent 72%);
-  filter: blur(36px);
-}
-[data-theme='light'] .hero-graph-glow { background: radial-gradient(ellipse, rgb(124 58 237 / .1), rgb(124 58 237 / .025) 43%, transparent 72%); }
 .hero-graph-edge { stroke: #756c5e; stroke-opacity: .56; stroke-width: clamp(.7px, calc(.85px * var(--graph-scale, 1)), 1.15px); }
 .hero-graph-edge--primary { stroke: #7540aa; stroke-opacity: .68; stroke-width: clamp(1px, calc(1.1px * var(--graph-scale, 1)), 1.5px); }
 .hero-graph-edge--peripheral { stroke: #a79d8c; stroke-opacity: .62; stroke-width: clamp(.6px, calc(.75px * var(--graph-scale, 1)), 1px); }
@@ -900,11 +901,10 @@
 .hero-graph-hud .hero-graph-reset:hover { background: #eee8dc; color: #7540aa; }
 
 @media (min-width: 901px) {
-  .home-redesign .home-header-inner { width: calc(100% - 2 * clamp(24px, 3vw, 84px)); max-width: none; }
   .hero-graph-side-copy { width: min(34vw, 560px); background: transparent; box-shadow: none; }
   [data-theme='light'] .hero-graph-side-copy { background: transparent; box-shadow: none; }
   .hero-graph-side-copy .home-hero-copy { color: #161412; }
-  .hero-graph-side-copy .home-hero-copy h1 { margin: 0 0 16px; font-size: clamp(66px, 6.2vw, 124px); line-height: .98; letter-spacing: 0; }
+  .hero-graph-side-copy .home-hero-copy h1 { margin: 0 0 16px; font-size: clamp(56px, 6.2vw, 124px); line-height: .98; letter-spacing: 0; }
   .hero-graph-side-copy .home-hero-copy > p { max-width: 24em; color: #514a42; line-height: 1.6; }
   .hero-graph-side-copy .home-hero-copy h1 em { color: #161412; }
   .hero-graph-side-copy .home-eyebrow,
@@ -917,7 +917,6 @@
   .hero-graph-mobile-copy .home-hero-copy > p { color: #514a42; }
   .hero-graph-mobile-copy .home-eyebrow,
   .hero-graph-mobile-copy .home-hero-note { color: #6f675d; }
-  .hero-graph-glow { left: 50%; width: 80vw; }
   .hero-graph-core-logo { width: calc(96px * var(--graph-scale, 1)); height: calc(96px * var(--graph-scale, 1)); min-width: 48px; min-height: 48px; }
 }
 @media (max-width: 640px) {
@@ -1052,7 +1051,6 @@
 
 @media (max-width: 640px) {
   .hero-graph-stage { height: clamp(480px, 62svh, 560px); }
-  .hero-graph-glow { filter: blur(16px); opacity: .7; }
   .hero-graph-node--ad img,
   .hero-graph-video-frame { box-shadow: 0 8px 18px -12px rgb(23 20 29 / .4); }
   .hero-graph-node--ad.is-focus img,

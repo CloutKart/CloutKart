@@ -388,7 +388,7 @@ export default function Home() {
   }
   return <div className="home-redesign">
     <header className="home-header">
-      <div className="home-container home-header-inner">
+      <div className="home-header-inner">
         <a href="#top" className="home-brand" aria-label="CloutKart home"><img className="home-brand-icon" src={siteMediaUrl('public/cloutkart-favicon.png')} alt="" /><span>CloutKart</span></a>
         <nav className="home-nav" aria-label="Main navigation"><a href="#process">How it works</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a></nav>
         <div className="home-header-actions">
@@ -401,11 +401,10 @@ export default function Home() {
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             onClick={toggleTheme}
           >
-            <Sun size={16} aria-hidden="true" />
-            <Moon size={15} aria-hidden="true" />
+            {theme === 'dark' ? <Sun size={19} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
           </button>
           {isLoggedIn ? <Link className="home-account" to={isAdmin ? '/admin' : '/dashboard'}>Dashboard</Link> : <Link className="home-account" to="/login">Log in</Link>}
-          <a className="home-button home-button-small" href="#contact">Let's talk <ArrowUpRight size={15} /></a>
+          <a className="home-header-cta" href="#contact">Let's talk <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
       </div>
     </header>

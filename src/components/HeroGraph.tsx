@@ -102,15 +102,15 @@ const ALL_NODES: GraphNode[] = [
   { id: 'rooftop', label: 'Rooftop Denim', kind: 'ad', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/rooftop-denim.jpeg'), thumbnailSrc: graphThumb('rooftop'), alt: 'Blue-hour rooftop denim campaign', radius: 64, width: 98, height: 122, seedX: 0.94, seedY: 0.18 },
 
   // Middle flanks around the centered favicon
-  { id: 'fishes', label: 'Ocean Charms', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/Fishes.png'), thumbnailSrc: graphThumb('fishes'), alt: 'Crochet fish bag charm ad', radius: 60, width: 106, height: 106, seedX: 0.34, seedY: 0.44 },
+  { id: 'fishes', label: 'Ocean Charms', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/Fishes.png'), thumbnailSrc: graphThumb('fishes'), alt: 'Crochet fish bag charm ad', radius: 60, width: 106, height: 106, seedX: 0.13, seedY: 0.01 },
   { id: 'vid-boom', label: 'BOOM Energy Reel', kind: 'video', cluster: 'products', src: `${SB}/sections/video-349c0177-8763-44aa-b45c-0696e4e40e20-1786280981762.mp4`, previewSrc: graphVideoPreview('vid-boom'), poster: graphThumb('vid-boom'), alt: 'BOOM cotton candy energy drink video ad', radius: 108, width: 138, height: 242, seedX: 0.62, seedY: 0.44 },
   { id: 'vid-otakawa', label: 'Otakawa Fragrances', kind: 'video', cluster: 'streetwear', src: `${SB}/sections/video-2e7a4df5-6bec-4c11-9f12-879d2e9d8abe-1786851132582.mp4`, previewSrc: graphVideoPreview('vid-otakawa'), poster: graphThumb('vid-otakawa'), alt: 'Otakawa Fragrances cinematic video ad', radius: 108, width: 176, height: 176, seedX: 0.81, seedY: 0.41 },
-  { id: 'vid-campfire-fit', label: 'Campfire Outerwear', kind: 'video', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/newsamp-motion-01.mp4'), previewSrc: graphVideoPreview('vid-campfire-fit'), poster: graphThumb('vid-campfire-fit'), alt: 'Outdoor activewear video beside a campfire', radius: 118, width: 148, height: 264, seedX: 0.20, seedY: 0.38 },
+  { id: 'vid-campfire-fit', label: 'Campfire Outerwear', kind: 'video', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/newsamp-motion-01.mp4'), previewSrc: graphVideoPreview('vid-campfire-fit'), poster: graphThumb('vid-campfire-fit'), alt: 'Outdoor activewear video beside a campfire', radius: 118, width: 148, height: 264, seedX: 0.39, seedY: 0.45 },
   { id: 'vid-gymwear-fit', label: 'Gymwear Fit Check', kind: 'video', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/newsamp-motion-02.mp4'), previewSrc: graphVideoPreview('vid-gymwear-fit'), poster: graphThumb('vid-gymwear-fit'), alt: 'Gymwear fit check video in a training studio', radius: 118, width: 148, height: 264, seedX: 0.85, seedY: 0.28 },
   { id: 'crosswalk', label: 'Crosswalk Stride', kind: 'ad', cluster: 'streetwear', src: siteMediaUrl('public/adsamples/crosswalk-stride.jpeg'), thumbnailSrc: graphThumb('crosswalk'), alt: 'City crosswalk denim campaign', radius: 64, width: 98, height: 122, seedX: 0.95, seedY: 0.48 },
 
   // Lower band — Crochet, Products, Skincare Video, Streetwear Reel & Denim
-  { id: 'patrick', label: 'Studio Plush', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/patrick.png'), thumbnailSrc: graphThumb('patrick'), alt: 'Crochet plush studio ad', radius: 62, width: 94, height: 125, seedX: 0.33, seedY: 0.77 },
+  { id: 'patrick', label: 'Studio Plush', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/patrick.png'), thumbnailSrc: graphThumb('patrick'), alt: 'Crochet plush studio ad', radius: 62, width: 94, height: 125, seedX: 0.17, seedY: 0.98 },
   { id: 'teddy', label: 'Mr Bean’s Teddy', kind: 'ad', cluster: 'crochet', src: siteMediaUrl('public/teddy.png'), thumbnailSrc: graphThumb('teddy'), alt: 'Handmade crochet teddy ad', radius: 60, width: 96, height: 120, seedX: 0.41, seedY: 0.79 },
   { id: 'boom', label: 'BOOM Static', kind: 'ad', cluster: 'products', src: `${SB}/sections/1786280969687.png`, thumbnailSrc: graphThumb('boom'), alt: 'BOOM cotton candy energy drink static ad', radius: 64, width: 84, height: 148, seedX: 0.49, seedY: 0.79 },
   { id: 'creatine', label: 'Sparkling Creatine', kind: 'ad', cluster: 'products', src: siteMediaUrl('public/adsamples/sparkling-creatine.jpeg'), thumbnailSrc: graphThumb('creatine'), alt: 'Sparkling berry creatine splash ad', radius: 64, width: 82, height: 148, seedX: 0.56, seedY: 0.79 },
@@ -1062,6 +1062,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
       className={`hero-graph hero-graph--full hero-graph--${mediaMode}${isDragging ? ' is-dragging' : ''}${highlightedNodes ? ' has-focus' : ''}${zoomNodeId || selectedMediaId ? ' is-camera-zoomed' : ''}${selectedMediaId ? ' is-inspecting' : ''}`}
       aria-label="CloutKart interactive creative graph"
     >
+      <div className="hero-studio-light" aria-hidden="true" />
       <div className="hero-graph-mobile-copy">{children}</div>
 
       <div
@@ -1081,12 +1082,6 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
           }
         }}
       >
-        <picture className="hero-graph-mesh" aria-hidden="true">
-          <source media="(max-width: 900px)" srcSet={siteMediaUrl('public/graph-mesh-1200.webp')} />
-          <img src={siteMediaUrl('public/graph-mesh-2400.webp')} alt="" draggable={false} decoding="async" />
-        </picture>
-        <div className="hero-graph-glow" aria-hidden="true" />
-
         {/* Stationary left-side hero copy stays razor-sharp while the graph camera dives in */}
         <div className="hero-graph-side-copy">{children}</div>
 
