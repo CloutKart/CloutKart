@@ -12,7 +12,7 @@
   min-height: calc(620px + var(--masthead-height));
   height: 100svh;
   padding-top: var(--masthead-height);
-  background: #07060a url('/cloud-of-creation-poster.jpg') center 42% / cover no-repeat;
+  background: #07060a;
   color: var(--fg-ink);
   overflow: clip;
   user-select: none;
@@ -27,13 +27,30 @@
   --fg-accent: #c19afa;
   --studio-shadow: #0006;
   --studio-beam: #fff1d81e;
-  background: #07060a url('/cloud-of-creation-poster.jpg') center 42% / cover no-repeat;
 }
 
-.hero-creation-video {
+.hero-creation-scene {
   position: absolute;
   inset: 0;
   z-index: 0;
+  pointer-events: none;
+  background: #07060a url('/cloud-of-creation-poster.jpg') center 42% / cover no-repeat;
+  transition: filter .42s ease, transform .52s ease;
+}
+.hero-graph--full.is-reading .hero-creation-scene {
+  filter: blur(6px) brightness(.55);
+  transform: scale(1.05);
+}
+.hero-graph--full.is-camera-zoomed .hero-creation-scene,
+.hero-graph--full:has(.fg-tile:where(.is-focus, :focus-visible)) .hero-creation-scene {
+  filter: blur(12px) brightness(.67);
+  transform: scale(1.08);
+}
+.hero-graph--full.is-inspecting .hero-creation-scene {
+  filter: blur(18px) brightness(.45);
+  transform: scale(1.12);
+}
+.hero-creation-video {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -490,7 +507,7 @@
 
 .fg-tag {
   z-index: 4;
-  gap: .45em;
+  gap: .22em;
   padding: .3em .64em .32em;
   border: 1px solid var(--fg-rule);
   border-radius: 0;
@@ -503,20 +520,16 @@
   transition: opacity .28s ease, border-color .22s ease, background-color .22s ease, color .22s ease;
 }
 .fg-tag::before {
-  content: '';
-  width: .38em;
-  height: .38em;
-  border-radius: 50%;
-  background: var(--fg-accent);
-  flex: none;
+  content: '#';
+  color: #edc692;
 }
-.fg-tag.is-pinned {
-  border-color: var(--fg-accent);
+.fg-tag.is-lit, .fg-tag:focus-visible {
+  border-color: #edc692;
   background: var(--fg-ink);
   color: var(--fg-paper);
 }
-.fg-tag.is-pinned::before {
-  background: var(--fg-paper);
+.fg-tag.is-lit::before, .fg-tag:focus-visible::before {
+  color: #82532c;
 }
 .fg-tag.is-dim {
   opacity: .23;
@@ -775,9 +788,13 @@
     margin-left: 0;
   }
   .fg-tag {
-    font-size: clamp(8px, 2.2cqw, 14px);
+    font-size: clamp(10px, 2.55cqw, 14px);
     padding: .35em .5em;
-    gap: .3em;
+  }
+  .fg-tag::after {
+    content: '';
+    position: absolute;
+    inset: -8px -3px;
   }
   .fg-page {
     bottom: 8px;

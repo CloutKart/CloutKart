@@ -11,24 +11,12 @@ import {
 } from 'react';
 import { ArrowLeft, ArrowRight, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
 import { siteMediaUrl } from '../lib/media';
+import { CREATIVES, CREATIVE_BY_ID, type Creative, type GroupId } from './heroCreatives';
+import MutedVideo from './MutedVideo';
 import './HeroGraph.css';
+import CreativeMagazine from './CreativeMagazine';
 
-type GroupId = 'crochet' | 'streetwear' | 'products';
-type CreativeKind = 'ad' | 'video';
 type TransitionPhase = 'idle' | 'collapsing' | 'emerging';
-
-type Creative = {
-  id: string;
-  label: string;
-  kind: CreativeKind;
-  group: GroupId;
-  src: string;
-  thumbnailSrc?: string;
-  previewSrc?: string;
-  poster?: string;
-  alt: string;
-  ratio: number;
-};
 
 type SlotPlacement = {
   id: string;
@@ -65,10 +53,6 @@ type BranchVars = CSSProperties & {
   '--fg-delay': string;
 };
 
-const SB = 'https://kgbsnsahrtsecqmevsfy.supabase.co/storage/v1/object/public/portfolio';
-const graphThumb = (id: string) => siteMediaUrl(`public/graph-thumbs/${id}.webp`);
-const graphVideoPreview = (id: string) => siteMediaUrl(`public/graph-videos/${id}.mp4`);
-
 const SET_INTERVAL_MS = 6000;
 const COLLAPSE_MS = 480;
 const EMERGE_MS = 680;
@@ -80,35 +64,6 @@ const GROUP_ANCHORS: GroupAnchor[] = [
   { id: 'products', title: 'Products', x: 44.5, y: 59.5 },
 ];
 
-/* All 19 creatives (12 static ads + 7 live muted videos) divided cleanly across 2 sets (10 + 9). */
-const CREATIVES: Creative[] = [
-  // Crochet (5 static)
-  { id: 'flowers', label: 'Bloom Crochet', kind: 'ad', group: 'crochet', src: siteMediaUrl('public/Flowers.png'), thumbnailSrc: graphThumb('flowers'), alt: 'Crochet flower product ad', ratio: 0.75 },
-  { id: 'fishes', label: 'Ocean Charms', kind: 'ad', group: 'crochet', src: siteMediaUrl('public/Fishes.png'), thumbnailSrc: graphThumb('fishes'), alt: 'Crochet fish bag charm ad', ratio: 1 },
-  { id: 'teddy', label: 'Mr Bean’s Teddy', kind: 'ad', group: 'crochet', src: siteMediaUrl('public/teddy.png'), thumbnailSrc: graphThumb('teddy'), alt: 'Handmade crochet teddy ad', ratio: 0.8 },
-  { id: 'luffy', label: 'Straw Hat Keychain', kind: 'ad', group: 'crochet', src: siteMediaUrl('public/Luffy.png'), thumbnailSrc: graphThumb('luffy'), alt: 'Straw hat crochet keychain ad', ratio: 0.706 },
-  { id: 'patrick', label: 'Studio Plush', kind: 'ad', group: 'crochet', src: siteMediaUrl('public/patrick.png'), thumbnailSrc: graphThumb('patrick'), alt: 'Crochet plush studio ad', ratio: 0.75 },
-
-  // Streetwear (4 static + 4 videos)
-  { id: 'vid-campfire-fit', label: 'Campfire Outerwear', kind: 'video', group: 'streetwear', src: siteMediaUrl('public/adsamples/newsamp-motion-01.mp4'), previewSrc: graphVideoPreview('vid-campfire-fit'), poster: graphThumb('vid-campfire-fit'), alt: 'Outdoor activewear video beside a campfire', ratio: 0.5625 },
-  { id: 'vid-gymwear-fit', label: 'Gymwear Fit Check', kind: 'video', group: 'streetwear', src: siteMediaUrl('public/adsamples/newsamp-motion-02.mp4'), previewSrc: graphVideoPreview('vid-gymwear-fit'), poster: graphThumb('vid-gymwear-fit'), alt: 'Gymwear fit check video in a training studio', ratio: 0.5625 },
-  { id: 'rooftop', label: 'Rooftop Denim', kind: 'ad', group: 'streetwear', src: siteMediaUrl('public/adsamples/rooftop-denim.jpeg'), thumbnailSrc: graphThumb('rooftop'), alt: 'Blue-hour rooftop denim campaign', ratio: 0.805 },
-  { id: 'elevator', label: 'Steel Mirror Fit', kind: 'ad', group: 'streetwear', src: siteMediaUrl('public/adsamples/elevator-mirror.jpeg'), thumbnailSrc: graphThumb('elevator'), alt: 'Streetwear elevator editorial', ratio: 0.805 },
-  { id: 'crosswalk', label: 'Crosswalk Stride', kind: 'ad', group: 'streetwear', src: siteMediaUrl('public/adsamples/crosswalk-stride.jpeg'), thumbnailSrc: graphThumb('crosswalk'), alt: 'City crosswalk denim campaign', ratio: 0.805 },
-  { id: 'vid-reel', label: 'Streetwear Reel', kind: 'video', group: 'streetwear', src: siteMediaUrl('public/WhatsApp Video 2026-12-27 at 13.26.53.mp4'), previewSrc: graphVideoPreview('vid-reel'), poster: graphThumb('vid-reel'), alt: 'Featured streetwear video reel', ratio: 0.5625 },
-  { id: 'concrete', label: 'Concrete Wash', kind: 'ad', group: 'streetwear', src: siteMediaUrl('public/adsamples/concrete-denim.jpeg'), thumbnailSrc: graphThumb('concrete'), alt: 'Minimalist concrete wall denim flatlay', ratio: 0.805 },
-  { id: 'vid-boots-lifestyle', label: 'Boots by the Ride', kind: 'video', group: 'streetwear', src: siteMediaUrl('public/adsamples/newsamp-motion-03.mp4'), previewSrc: graphVideoPreview('vid-boots-lifestyle'), poster: graphThumb('vid-boots-lifestyle'), alt: 'Leather boots beside a car in a streetwear video', ratio: 0.5625 },
-
-  // Products (3 static + 3 videos — includes Otakawa landscape bottle in the wide bottom anchor)
-  { id: 'vid-boom', label: 'BOOM Energy Reel', kind: 'video', group: 'products', src: `${SB}/sections/video-349c0177-8763-44aa-b45c-0696e4e40e20-1786280981762.mp4`, previewSrc: graphVideoPreview('vid-boom'), poster: graphThumb('vid-boom'), alt: 'BOOM cotton candy energy drink video ad', ratio: 0.5625 },
-  { id: 'vid-otakawa', label: 'Otakawa Fragrances', kind: 'video', group: 'products', src: `${SB}/sections/video-2e7a4df5-6bec-4c11-9f12-879d2e9d8abe-1786851132582.mp4`, previewSrc: graphVideoPreview('vid-otakawa'), poster: graphThumb('vid-otakawa'), alt: 'Otakawa Fragrances cinematic video ad', ratio: 1.7778 },
-  { id: 'boom', label: 'BOOM Static', kind: 'ad', group: 'products', src: `${SB}/sections/1786280969687.png`, thumbnailSrc: graphThumb('boom'), alt: 'BOOM cotton candy energy drink static ad', ratio: 0.568 },
-  { id: 'backpack', label: 'Unpack The Adventure', kind: 'ad', group: 'products', src: `${SB}/images/e2c3dc6f-c11d-42f5-acbd-fe3ac62bf75d/1779955494894-0.png`, thumbnailSrc: graphThumb('backpack'), alt: 'Canvas travel backpack flatlay ad', ratio: 1 },
-  { id: 'creatine', label: 'Sparkling Creatine', kind: 'ad', group: 'products', src: siteMediaUrl('public/adsamples/sparkling-creatine.jpeg'), thumbnailSrc: graphThumb('creatine'), alt: 'Sparkling berry creatine splash ad', ratio: 0.558 },
-  { id: 'vid-sleakco', label: 'SleakCo Skincare', kind: 'video', group: 'products', src: `${SB}/sections/video-0be94310-f109-44ac-a90a-ff02f5f8afc8-1786775058214.mp4`, previewSrc: graphVideoPreview('vid-sleakco'), poster: graphThumb('vid-sleakco'), alt: 'SleakCo Skincare UGC video ad', ratio: 0.5625 },
-];
-
-const CREATIVE_BY_ID = new Map(CREATIVES.map((item) => [item.id, item]));
 const GROUP_BY_ID = new Map(GROUP_ANCHORS.map((group) => [group.id, group]));
 
 const GRAPH_SETS: GraphSet[] = [
@@ -174,64 +129,6 @@ function resolveSetItems(index: number) {
     .filter((entry): entry is { slot: SlotPlacement; creative: Creative } => entry !== null);
 }
 
-function MutedVideo({
-  src,
-  poster,
-  label,
-  paused,
-  registerRef,
-}: {
-  src: string;
-  poster?: string;
-  label: string;
-  paused: boolean;
-  registerRef?: (el: HTMLVideoElement | null) => void;
-}) {
-  const localRef = useRef<HTMLVideoElement | null>(null);
-
-  const setRef = useCallback(
-    (el: HTMLVideoElement | null) => {
-      localRef.current = el;
-      registerRef?.(el);
-    },
-    [registerRef],
-  );
-
-  useEffect(() => {
-    const video = localRef.current;
-    if (!video) return;
-    video.defaultMuted = true;
-    video.muted = true;
-    video.volume = 0;
-  }, [src]);
-
-  useEffect(() => {
-    const video = localRef.current;
-    if (!video) return;
-    if (paused) {
-      video.pause();
-    } else {
-      const promise = video.play();
-      if (promise) promise.catch(() => { /* Autoplay may be blocked by browser policy. */ });
-    }
-  }, [paused, src]);
-
-  return (
-    <video
-      ref={setRef}
-      src={src}
-      poster={poster}
-      muted
-      autoPlay={!paused}
-      loop
-      playsInline
-      preload="metadata"
-      draggable={false}
-      aria-label={label}
-    />
-  );
-}
-
 export default function HeroGraph({ children }: { children?: ReactNode }) {
   const [setIndex, setSetIndex] = useState(0);
   const [phase, setPhase] = useState<TransitionPhase>('idle');
@@ -239,7 +136,8 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
   const [transitionKey, setTransitionKey] = useState(0);
   const [hoveredGroup, setHoveredGroup] = useState<GroupId | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [pinnedGroup, setPinnedGroup] = useState<GroupId | null>(null);
+  const [magazineGroup, setMagazineGroup] = useState<GroupId | null>(null);
+  const [inView, setInView] = useState(true);
   const [zoomNodeId, setZoomNodeId] = useState<string | null>(null);
   const [selectedMediaId, setSelectedMediaId] = useState<string | null>(null);
   const [videoMuted, setVideoMuted] = useState(true);
@@ -248,6 +146,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
+  const returnTagRef = useRef<HTMLButtonElement | null>(null);
   const creationVideoRef = useRef<HTMLVideoElement>(null);
   const galleryRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -290,21 +189,20 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
 
   const activeItems = useMemo(() => resolveSetItems(setIndex), [setIndex]);
   const activeItem = selectedMediaId ? CREATIVE_BY_ID.get(selectedMediaId) ?? null : null;
-  const activeGroup = activeItem
-    ? activeItem.group
-    : hoveredGroup ?? pinnedGroup;
+  const activeGroup = activeItem?.group ?? hoveredGroup;
+  const suspended = pageHidden || !inView;
   const activeFocusId = selectedMediaId ?? zoomNodeId ?? hoveredId;
   const isCameraZoomed = zoomNodeId !== null || selectedMediaId !== null;
   const isInspecting = selectedMediaId !== null;
   const isAutoPaused =
     reducedMotion
-    || pageHidden
+    || suspended
     || phase !== 'idle'
     || isInspecting
     || zoomNodeId !== null
     || hoveredGroup !== null
     || hoveredId !== null
-    || pinnedGroup !== null;
+    || magazineGroup !== null;
 
   const getActiveVideo = () => (selectedMediaId ? videoElsRef.current.get(selectedMediaId) ?? null : null);
 
@@ -466,21 +364,19 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     const video = creationVideoRef.current;
-    const section = video?.closest('section');
-    if (!video || !section) return;
-    const sync = (visible: boolean) => {
-      if (!visible || reducedMotionRef.current || document.hidden) {
-        video.pause();
-        return;
-      }
-      void video.play().catch(() => {});
-    };
-    const io = new IntersectionObserver(([entry]) => sync(Boolean(entry?.isIntersecting)), { threshold: 0.12 });
-    io.observe(section);
-    sync(section.getBoundingClientRect().bottom > 0 && section.getBoundingClientRect().top < window.innerHeight);
-    return () => io.disconnect();
-  }, [reducedMotion, pageHidden]);
+    if (!video) return;
+    if (suspended || reducedMotion) video.pause();
+    else void video.play().catch(() => {});
+  }, [reducedMotion, suspended]);
 
   const transitionToSet = useCallback(
     (nextIndex: number) => {
@@ -548,7 +444,6 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
   const stepSet = useCallback(
     (delta: number) => {
       releaseZoom();
-      setPinnedGroup(null);
       const base = phaseRef.current === 'collapsing' && pendingSetRef.current !== null
         ? pendingSetRef.current
         : setIndexRef.current;
@@ -585,7 +480,6 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
       zoomNodeIdRef.current = null;
       zoomAnchorRef.current = null;
       setZoomNodeId(null);
-      setPinnedGroup(null);
       setHoveredId(creative.id);
       setHoveredGroup(creative.group);
       setSelectedMediaId(creative.id);
@@ -609,10 +503,9 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
     if (!selectedMediaId) return;
     setVideoMuted(true);
     setVideoPaused(false);
-    const id = selectedMediaId;
+    const video = videoElsRef.current.get(selectedMediaId);
     return () => {
-      const video = videoElsRef.current.get(id);
-      if (video) {
+      if (video?.isConnected) {
         video.muted = true;
         video.volume = 0;
         if (video.paused && !document.hidden && !reducedMotionRef.current) {
@@ -623,6 +516,9 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
   }, [selectedMediaId]);
 
   useEffect(() => {
+    if (magazineGroup) return;
+    returnTagRef.current?.focus({ preventScroll: true });
+    returnTagRef.current = null;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
@@ -646,8 +542,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
         return;
       }
 
-      if (event.key === 'Escape' && (pinnedGroup || zoomNodeIdRef.current)) {
-        setPinnedGroup(null);
+      if (event.key === 'Escape' && zoomNodeIdRef.current) {
         releaseZoom();
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault();
@@ -659,7 +554,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [pinnedGroup, releaseZoom, navigateMedia, stepSet]);
+  }, [magazineGroup, releaseZoom, navigateMedia, stepSet]);
 
   const enterZoom = useCallback((creative: Creative, slot: SlotPlacement) => {
     if (selectedIdRef.current || phaseRef.current === 'collapsing') return;
@@ -753,21 +648,22 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
 
   return (
     <section
-      className={`hero-graph--full${isCameraZoomed ? ' is-camera-zoomed' : ''}${isInspecting ? ' is-inspecting' : ''}${phase !== 'idle' ? ` is-${phase}` : ''}`}
-      aria-label="CloutKart focused creative graph"
+      className={`hero-graph--full${isCameraZoomed ? ' is-camera-zoomed' : ''}${isInspecting ? ' is-inspecting' : ''}${magazineGroup ? ' is-reading' : ''}${phase !== 'idle' ? ` is-${phase}` : ''}`}
+      aria-label="CloutKart creative portfolio"
     >
-      <video
-        ref={creationVideoRef}
-        className="hero-creation-video"
-        src="/cloud-of-creation.mp4"
-        poster="/cloud-of-creation-poster.jpg"
-        muted
-        loop
-        playsInline
-        autoPlay
-        preload="metadata"
-        aria-hidden="true"
-      />
+      <div className="hero-creation-scene" aria-hidden="true">
+        <video
+          ref={creationVideoRef}
+          className="hero-creation-video"
+          src="/cloud-of-creation.mp4"
+          poster="/cloud-of-creation-poster.jpg"
+          muted
+          loop
+          playsInline
+          autoPlay
+          preload="metadata"
+        />
+      </div>
       <div className="hero-creation-scrim" aria-hidden="true" />
       <div className="hero-studio-light" aria-hidden="true" />
 
@@ -784,16 +680,25 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
           const target = event.target as Element;
           if (selectedIdRef.current && !target.closest('button')) {
             releaseZoom();
-          } else if (!selectedIdRef.current && !target.closest('button') && pinnedGroup) {
-            setPinnedGroup(null);
           }
         }}
       >
         <div className="fg-copy">{children}</div>
 
+        {magazineGroup && (
+          <CreativeMagazine
+            groups={GROUP_ANCHORS}
+            initialGroup={magazineGroup}
+            initialSet={setIndex}
+            suspended={suspended}
+            reducedMotion={reducedMotion}
+            onClose={() => setMagazineGroup(null)}
+          />
+        )}
         <section
           ref={galleryRef}
           className="fg-gallery"
+          hidden={magazineGroup !== null}
           aria-label="Selected creative work"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
@@ -844,7 +749,7 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
                     ? !isSelected
                     : Boolean(activeGroup && activeGroup !== creative.group)
                 );
-                const tilePaused = pageHidden || reducedMotion || phase === 'collapsing' || (isInspecting && !isSelected);
+                const tilePaused = suspended || !!magazineGroup || reducedMotion || phase === 'collapsing' || (isInspecting && !isSelected);
                 const tileStyle: TileVars = {
                   left: `${slot.x}%`,
                   top: `${slot.y}%`,
@@ -877,16 +782,20 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
                         : `Inspect ${creative.label} (hover to zoom, click to center)`
                     }
                     onPointerEnter={(event) => {
-                      if (selectedIdRef.current || phaseRef.current === 'collapsing') return;
+                      if (event.pointerType === 'touch' || selectedIdRef.current || phaseRef.current === 'collapsing') return;
                       setHoveredId(creative.id);
                       setHoveredGroup(creative.group);
-                      if (event.pointerType !== 'touch') {
-                        enterZoom(creative, slot);
+                      enterZoom(creative, slot);
+                    }}
+                    onPointerLeave={() => {
+                      if (!zoomNodeIdRef.current && !selectedIdRef.current) {
+                        setHoveredId(null);
+                        setHoveredGroup(null);
                       }
                     }}
-                    onFocus={() => {
+                    onFocus={(event) => {
                       if (selectedIdRef.current || phaseRef.current === 'collapsing') return;
-                      if (window.matchMedia('(pointer: coarse)').matches) return;
+                      if (!event.currentTarget.matches(':focus-visible')) return;
                       setHoveredId(creative.id);
                       setHoveredGroup(creative.group);
                       enterZoom(creative, slot);
@@ -930,16 +839,15 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
               })}
 
               {GROUP_ANCHORS.map((group) => {
-                const isPinned = pinnedGroup === group.id;
                 const tagDim = isInspecting ? false : Boolean(activeGroup && activeGroup !== group.id);
                 return (
                   <button
                     key={group.id}
                     type="button"
-                    className={`fg-tag${!isInspecting && activeGroup === group.id ? ' is-lit' : ''}${tagDim ? ' is-dim' : ''}${isInspecting ? ' is-inspect-dim' : ''}${isPinned ? ' is-pinned' : ''}`}
+                    className={`fg-tag${!isInspecting && activeGroup === group.id ? ' is-lit' : ''}${tagDim ? ' is-dim' : ''}${isInspecting ? ' is-inspect-dim' : ''}`}
                     style={{ left: `${group.x}%`, top: `${group.y}%` }}
-                    aria-pressed={isPinned}
-                    title={`Highlight ${group.title.toLowerCase()} creatives`}
+                    aria-label={`Open ${group.title} magazine`}
+                    title={`Open ${group.title} magazine`}
                     onPointerEnter={() => {
                       if (selectedIdRef.current || zoomNodeIdRef.current || phaseRef.current === 'collapsing') return;
                       setHoveredGroup(group.id);
@@ -956,9 +864,14 @@ export default function HeroGraph({ children }: { children?: ReactNode }) {
                       if (selectedIdRef.current) return;
                       setHoveredGroup(null);
                     }}
-                    onClick={() => {
-                      if (selectedIdRef.current || zoomNodeIdRef.current) releaseZoom();
-                      setPinnedGroup((prev) => (prev === group.id ? null : group.id));
+                    onClick={(event) => {
+                      if (event.detail === 0) returnTagRef.current = event.currentTarget;
+                      clearPhaseTimer();
+                      phaseRef.current = 'idle';
+                      pendingSetRef.current = null;
+                      setPhase('idle');
+                      releaseZoom();
+                      setMagazineGroup(group.id);
                     }}
                   >
                     <span className="fg-tag-label">

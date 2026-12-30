@@ -427,7 +427,7 @@ export default function Home() {
         <div className="home-founders-stack">
           <div className="home-founders-pair">
             <figure className="home-founder-card">
-              <div className="home-founder-photo home-founder-photo--rounak"><img src={siteMediaUrl('public/rounak-srivastava.png')} alt="Rounak Srivastava, co-founder of CloutKart" loading="lazy" /></div>
+              <div className="home-founder-photo home-founder-photo--rounak"><img src={siteMediaUrl('public/rounak-srivastava-portrait.jpeg')} alt="Rounak Srivastava, co-founder of CloutKart" loading="lazy" decoding="async" /></div>
               <figcaption className="home-founder-name"><strong>Rounak Srivastava</strong><span>Co-founder, CloutKart</span></figcaption>
             </figure>
             <figure className="home-founder-card">
