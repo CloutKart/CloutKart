@@ -157,28 +157,52 @@
   }
 
   /* Plans, founders and contact */
-  .home-plan {
-    color: var(--home-ink);
-    border-color: var(--home-border);
-    background: var(--home-panel);
+  .home-pricing {
+    --pricing-bg: radial-gradient(ellipse at 50% 0%, #1d1c22 0%, #141317 65%, #101013 100%);
+    --pricing-ink: var(--hero-paper);
+    --pricing-body: #d9d4cf;
+    --pricing-muted: var(--hero-muted);
+    --pricing-rule: #46424d;
+    --pricing-rule-strong: #97938c;
+    --pricing-accent: var(--hero-accent);
+    --pricing-card-bg: rgb(255 250 240 / .02);
+    --pricing-featured-bg: #231f2b;
+    --pricing-featured-ink: var(--hero-paper);
+    --pricing-featured-body: #ddd7cf;
+    --pricing-featured-muted: #c2bac9;
+    --pricing-featured-rule: #554c66;
+    --pricing-featured-accent: var(--hero-accent);
+    background: var(--pricing-bg);
+    color: var(--pricing-ink);
+    border-bottom-color: var(--hero-rule);
   }
-  .home-plan-featured {
-    background: #282331;
-    border-color: var(--home-accent);
+  .home-pricing::before {
+    mix-blend-mode: screen;
+    opacity: .042;
   }
-  .home-plan-top,
-  .home-price span,
+  .home-plan:not(.home-plan-featured):hover {
+    background: rgb(255 250 240 / .045);
+  }
+  .home-plan:not(.home-plan-featured) .home-plan-button:hover {
+    background: var(--hero-paper);
+    border-color: var(--hero-paper);
+    color: var(--hero-ink);
+  }
+  .home-plan-featured .home-plan-button {
+    background: var(--hero-paper);
+    border-color: var(--hero-paper);
+    box-shadow: inset 0 0 0 2px var(--pricing-featured-bg);
+    color: var(--hero-ink);
+  }
+  .home-plan-featured .home-plan-button:hover {
+    background: var(--hero-accent);
+    border-color: var(--hero-accent);
+    box-shadow: inset 0 0 0 2px var(--pricing-featured-bg);
+    color: var(--hero-ink);
+  }
   .home-form-title .home-eyebrow { color: var(--home-muted); }
-  .home-plan > p { color: var(--home-body); }
-  .home-price { border-color: var(--home-border); }
-  .home-plan li svg,
   .home-form-title > svg,
   .home-form label span { color: var(--home-accent); }
-  .home-plan:not(.home-plan-featured) .home-plan-button {
-    color: var(--home-ink);
-    border-color: var(--hero-rule);
-  }
-  .home-plan:not(.home-plan-featured) .home-plan-button:hover { background: #35323c; }
   .home-form { background: var(--home-bg); color: var(--home-ink); }
   .home-form label { color: var(--home-ink); }
   .home-form input,

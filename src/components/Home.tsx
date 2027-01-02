@@ -422,7 +422,39 @@ export default function Home() {
       </HeroGraph>
 
       <section className="home-process" id="process" aria-label="How it works"><ProcessArt /></section>
-      <section className="home-pricing home-section" id="pricing"><div className="home-container"><div className="home-section-heading home-pricing-heading"><div><span className="home-eyebrow">02 / THE PLANS</span><h2>Good creative.<br /><em>Clear pricing.</em></h2></div><p>Pick the pace that works for your brand. We'll help you find the right fit.</p></div><div className="home-pricing-grid">{plans.map((plan, index) => <article className={`home-plan${plan.featured ? ' home-plan-featured' : ''}`} key={plan.name}><div className="home-plan-top"><span>0{index + 1} / {plan.name.toUpperCase()}</span><ArrowUpRight size={18} /></div><h3>{plan.name}</h3><p>{plan.description}</p><div className="home-price">{plan.price}<span> / {plan.period}</span></div><ul>{plan.features.map((feature) => <li key={feature}><Check size={15} /> {feature}</li>)}</ul><button type="button" className="home-plan-button" onClick={() => choosePlan(plan.name)}>Enquire about {plan.name} <ArrowRight size={16} /></button></article>)}</div></div></section>
+      <section className="home-pricing home-section" id="pricing" aria-labelledby="pricing-heading">
+        <div className="home-pricing-inner">
+          <div className="home-pricing-topline">
+            <span>02 / THE PLANS</span>
+            <span>CLOUTKART &middot; RATE CARD</span>
+          </div>
+          <div className="home-section-heading home-pricing-heading">
+            <div>
+              <h2 id="pricing-heading">Good creative.<br /><em>Clear pricing.</em></h2>
+            </div>
+            <p>Pick the pace that works for your brand. We'll help you find the right fit.</p>
+          </div>
+          <div className="home-pricing-grid">
+            {plans.map((plan, index) => (
+              <article className={`home-plan${plan.featured ? ' home-plan-featured' : ''}`} key={plan.name}>
+                <div className="home-plan-top">
+                  <span className="home-plan-index">
+                    <span className="home-plan-num">0{index + 1}</span>
+                    <span className="home-plan-slash" aria-hidden="true">/</span>
+                    <span>{plan.name.toUpperCase()}</span>
+                  </span>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </div>
+                <h3>{plan.name}</h3>
+                <p>{plan.description}</p>
+                <div className="home-price"><strong>{plan.price}</strong><span>/ {plan.period}</span></div>
+                <ul>{plan.features.map((feature) => <li key={feature}><Check size={14} aria-hidden="true" /> <span>{feature}</span></li>)}</ul>
+                <button type="button" className="home-plan-button" onClick={() => choosePlan(plan.name)}>Enquire about {plan.name} <ArrowRight size={15} aria-hidden="true" /></button>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
       <section className="home-founder-contact home-section" id="contact" aria-labelledby="founder-heading"><div className="home-founder-contact-grid">
         <div className="home-founders-stack">
           <div className="home-founders-pair">
