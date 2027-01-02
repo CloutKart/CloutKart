@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import ThemeFX from '../components/ThemeFX';
-import CursorGlow from '../components/CursorGlow';
 
 const UPDATED_AT = 'July 9, 2026';
 
@@ -22,7 +21,6 @@ export default function Terms() {
 
   return (
     <main className="relative min-h-screen overflow-hidden px-4 py-10 sm:px-6 sm:py-14">
-      <CursorGlow />
       <div className="noise-overlay" />
       <ThemeFX />
       <div className="relative z-10 mx-auto max-w-4xl">

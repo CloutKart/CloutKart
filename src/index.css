@@ -690,37 +690,27 @@
   transform: scale(1.04);
 }
 
-/* Premium cursor system */
-@media (pointer: fine) {
-  *, *::before, *::after { cursor: none !important; }
+/* Keep the native hotspot responsive even while the graph is animating. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  body, body .fg-tile.is-selected {
+    cursor: url('./cursors/arrow.svg') 3 3, default;
+  }
+
+  body :is(a[href], button, summary, [role="button"], .cursor-pointer):not(:disabled, [aria-disabled="true"], .fg-tile) {
+    cursor: url('./cursors/action.svg') 3 3, pointer;
+  }
+
+  body button:is(.fg-tile:not(.is-selected), .edition-tile) {
+    cursor: url('./cursors/zoom.svg') 13 13, zoom-in;
+  }
 }
 
-.cursor-dot {
-  pointer-events: none;
+.cursor-spark {
   position: fixed;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  transform: translate(-50%, -50%) scale(1);
-  transition: opacity 0.2s ease, transform 0.15s ease;
+  pointer-events: none;
+  translate: -50% -50%;
   z-index: 99999;
-  will-change: left, top, transform, opacity;
-  box-shadow: 0 0 12px rgb(var(--accent-rgb) / 0.6);
-}
-
-.cursor-ring {
-  pointer-events: none;
-  position: fixed;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid var(--accent-border);
-  background: transparent;
-  transform: translate(-50%, -50%);
-  transition: opacity 0.3s ease, width 0.3s cubic-bezier(0.34,1.56,0.64,1), height 0.3s cubic-bezier(0.34,1.56,0.64,1), border-color 0.3s ease;
-  z-index: 99998;
-  will-change: left, top, width, height, opacity;
+  opacity: 0;
 }
 
 /* Mobile optimizations */

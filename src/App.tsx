@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
-import CursorGlow from './components/CursorGlow';
+import CursorSpark from './components/CursorSpark';
 import Home from './components/Home';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
@@ -34,7 +34,7 @@ function ProtectedAdmin() {
 function AppRoutes() {
   return (
     <>
-      <CursorGlow />
+      <CursorSpark />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
