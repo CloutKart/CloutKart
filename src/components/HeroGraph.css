@@ -62,13 +62,14 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
+  background-color: rgb(7 6 10 / .11);
+  background-image:
     linear-gradient(180deg, rgb(7 6 10 / .72) 0%, rgb(7 6 10 / .28) 16%, transparent 34%),
     linear-gradient(90deg, rgb(7 6 10 / .62) 0%, rgb(7 6 10 / .34) 26%, rgb(7 6 10 / .08) 46%, transparent 64%);
 }
 @media (max-width: 900px) {
   .hero-creation-scrim {
-    background:
+    background-image:
       linear-gradient(180deg, rgb(7 6 10 / .78) 0%, rgb(7 6 10 / .42) 28%, rgb(7 6 10 / .18) 52%, rgb(7 6 10 / .5) 100%);
   }
 }
@@ -282,21 +283,22 @@
 .fg-web path {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1;
+  stroke-width: 2;
   vector-effect: non-scaling-stroke;
-  opacity: .31;
+  opacity: .68;
   transition: opacity .28s ease, stroke .28s ease;
 }
 .fg-web path.fg-trunk {
   stroke: var(--fg-accent);
-  opacity: .61;
+  stroke-width: 2.5;
+  opacity: .92;
 }
 .fg-web path.is-dim {
-  opacity: .07;
+  opacity: .14;
 }
 .fg-web path.is-lit {
   stroke: var(--fg-accent);
-  opacity: .84;
+  opacity: 1;
 }
 .fg-web path.fg-branch.is-collapsing {
   animation: fg-branch-in .32s cubic-bezier(.55, 0, .9, .35) var(--fg-delay, 0ms) both;
@@ -337,20 +339,10 @@
   }
 }
 @keyframes fg-branch-in {
-  0% {
-    opacity: .38;
-  }
-  100% {
-    opacity: 0;
-  }
+  to { opacity: 0; }
 }
 @keyframes fg-branch-out {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: .31;
-  }
+  from { opacity: 0; }
 }
 @keyframes fg-core-absorb {
   0% { scale: 1; }
